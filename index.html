@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="IN CTC to In-Hand Salary — offline Indian CTC breakdown into Basic, HRA, Special Allowance, Employee/Employer EPF (12%), Gratuity, Professional Tax, and monthly TDS for FY 2025–26.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="IN CTC to In-Hand Salary">
+  <meta property="og:description" content="Break down any Indian CTC package into monthly in-hand salary, EPF, Gratuity, Professional Tax, and FY 2025–26 TDS offline.">
+  <title>IN CTC to In-Hand Salary</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">IN CTC to In-Hand Salary</strong>
+          <span class="region-badge" data-text="regionBadge">India · IN</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated Monthly In-Hand</span>
+        <span id="regimePill" class="status-pill" data-status="safe">New Regime FY25–26</span>
+      </div>
+      <div class="hero-metric">
+        <output id="inHandMonthly" dir="ltr">₹0</output>
+        <span id="inHandAnnual" class="sub-metric" dir="ltr"></span>
+      </div>
+      <div class="stack-bar" role="img" aria-label="CTC distribution bar">
+        <span id="barInHand" class="bar-seg bar-inhand"></span>
+        <span id="barRetirals" class="bar-seg bar-retirals"></span>
+        <span id="barTax" class="bar-seg bar-tax"></span>
+      </div>
+      <div class="legend" dir="ltr">
+        <span class="leg-item"><i class="swatch swatch-inhand"></i><span id="legInHand">In-Hand</span></span>
+        <span class="leg-item"><i class="swatch swatch-retirals"></i><span id="legRetirals">EPF + Gratuity</span></span>
+        <span class="leg-item"><i class="swatch swatch-tax"></i><span id="legTax">TDS + PT</span></span>
+      </div>
+      <div class="hero-foot">
+        <span id="tdsStatusBadge" class="tds-badge" dir="ltr">0% TDS (u/s 87A)</span>
+        <span id="compareAlt" class="muted num" dir="ltr"></span>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <div class="label-row">
+          <label for="ctcInput" class="label" data-text="ctcLabel">Annual CTC (₹ Lakhs)</label>
+          <small id="ctcEquiv" class="muted num" dir="ltr"></small>
+        </div>
+        <div class="preset-row" role="group" aria-label="CTC presets">
+          <button type="button" class="pill-sm" data-ctc="6">₹6L</button>
+          <button type="button" class="pill-sm" data-ctc="12">₹12L</button>
+          <button type="button" class="pill-sm" data-ctc="18">₹18L</button>
+          <button type="button" class="pill-sm" data-ctc="24">₹24L</button>
+          <button type="button" class="pill-sm" data-ctc="36">₹36L</button>
+        </div>
+        <div class="stepper">
+          <button id="ctcDown" type="button" aria-label="-1L">−1L</button>
+          <input id="ctcInput" type="number" inputmode="decimal" min="1" max="500" step="0.5" value="12">
+          <button id="ctcUp" type="button" aria-label="+1L">+1L</button>
+        </div>
+        <input id="ctcRange" type="range" min="3" max="60" step="0.5" value="12" aria-label="Annual CTC slider">
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="regimeLabel">Income Tax Regime (FY 2025–26)</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-regime="new" data-text="regimeNew">New Regime (Default)</button>
+          <button type="button" class="mode-btn" data-regime="old" data-text="regimeOld">Old Regime</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="epfLabel">EPF Contribution (12% Employer + 12% Employee)</span>
+        <div class="seg-row-3" role="group">
+          <button type="button" class="mode-btn" data-epf="cap" data-text="epfCap">₹1,800/mo Cap</button>
+          <button type="button" class="mode-btn" data-epf="full" data-text="epfFull">12% of Basic</button>
+          <button type="button" class="mode-btn" data-epf="none" data-text="epfNone">No EPF (0%)</button>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <span class="label" data-text="basicLabel">Basic Salary %</span>
+          <div class="mode-row" role="group">
+            <button type="button" class="mode-btn" data-basic="40" data-text="basic40">40% of CTC</button>
+            <button type="button" class="mode-btn" data-basic="50" data-text="basic50">50% of CTC</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="label" data-text="cityLabel">City Category (HRA)</span>
+          <div class="mode-row" role="group">
+            <button type="button" class="mode-btn" data-metro="true" data-text="cityMetro">Metro (50%)</button>
+            <button type="button" class="mode-btn" data-metro="false" data-text="cityNonMetro">Non-Metro (40%)</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="oldRegimeBox" class="two-col old-box" hidden>
+        <div class="field">
+          <label for="rentInput" class="label" data-text="rentLabel">Monthly Rent Paid (₹, Old Regime HRA)</label>
+          <input id="rentInput" class="text-num" type="number" inputmode="numeric" min="0" max="500000" step="1000" value="0">
+        </div>
+        <div class="field">
+          <label for="extra80cInput" class="label" data-text="extra80cLabel">Extra 80C / Tax-Saving (₹/yr)</label>
+          <input id="extra80cInput" class="text-num" type="number" inputmode="numeric" min="0" max="500000" step="5000" value="0">
+        </div>
+      </div>
+    </section>
+
+    <section class="card breakdown-card">
+      <div class="breakdown-head">
+        <h2 class="chart-title" data-text="breakdownTitle">CTC → Monthly &amp; Annual Payslip</h2>
+        <span id="taxableNote" class="muted num"></span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="payslip">
+          <thead>
+            <tr>
+              <th scope="col" data-text="colComponent">Component</th>
+              <th scope="col" class="num-col" data-text="colMonthly">Monthly</th>
+              <th scope="col" class="num-col" data-text="colAnnual">Annual</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="group-row"><th colspan="3" scope="colgroup" data-text="secEarnings">Earnings (Gross Components)</th></tr>
+            <tr><td data-text="rowBasic">Basic Salary</td><td id="mBasic" class="num-col" dir="ltr"></td><td id="aBasic" class="num-col" dir="ltr"></td></tr>
+            <tr><td data-text="rowHra">House Rent Allowance (HRA)</td><td id="mHra" class="num-col" dir="ltr"></td><td id="aHra" class="num-col" dir="ltr"></td></tr>
+            <tr><td data-text="rowSpecial">Special Allowance</td><td id="mSpecial" class="num-col" dir="ltr"></td><td id="aSpecial" class="num-col" dir="ltr"></td></tr>
+            <tr class="subtotal-row"><td data-text="rowGross">Gross Salary</td><td id="mGross" class="num-col" dir="ltr"></td><td id="aGross" class="num-col" dir="ltr"></td></tr>
+
+            <tr class="group-row"><th colspan="3" scope="colgroup" data-text="secEmployer">Employer Retirals (in CTC, outside Gross)</th></tr>
+            <tr><td data-text="rowEmpEpf">Employer EPF (12%)</td><td id="mEmpEpf" class="num-col" dir="ltr"></td><td id="aEmpEpf" class="num-col" dir="ltr"></td></tr>
+            <tr><td data-text="rowGratuity">Gratuity (4.81% of Basic)</td><td id="mGratuity" class="num-col" dir="ltr"></td><td id="aGratuity" class="num-col" dir="ltr"></td></tr>
+            <tr class="subtotal-row"><td data-text="rowTotalCtc">Total Annual CTC</td><td id="mCtc" class="num-col" dir="ltr"></td><td id="aCtc" class="num-col" dir="ltr"></td></tr>
+
+            <tr class="group-row"><th colspan="3" scope="colgroup" data-text="secDeductions">Monthly Deductions (from Gross)</th></tr>
+            <tr><td data-text="rowEeEpf">Employee EPF (12%)</td><td id="mEeEpf" class="num-col ded" dir="ltr"></td><td id="aEeEpf" class="num-col ded" dir="ltr"></td></tr>
+            <tr><td data-text="rowPt">Professional Tax (PT)</td><td id="mPt" class="num-col ded" dir="ltr"></td><td id="aPt" class="num-col ded" dir="ltr"></td></tr>
+            <tr><td data-text="rowTds">Income Tax / Monthly TDS (incl. 4% Cess)</td><td id="mTds" class="num-col ded" dir="ltr"></td><td id="aTds" class="num-col ded" dir="ltr"></td></tr>
+
+            <tr class="total-row"><td data-text="rowInHand">Net In-Hand Salary</td><td id="mInHand" class="num-col" dir="ltr"></td><td id="aInHand" class="num-col" dir="ltr"></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="action-row">
+        <button id="shareBtn" type="button" class="btn-primary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>
+          <span data-text="share">Share</span>
+        </button>
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy breakdown</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="settingsHeading">Statutory &amp; State Options</h3>
+      <span class="label" data-text="ptHeading">Professional Tax (PT)</span>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-pt="standard" data-text="ptStandard">₹200/mo (KA / TN / TG / WB)</button>
+        <button type="button" class="rule-btn" data-pt="mh" data-text="ptMh">₹2,500/yr (Maharashtra)</button>
+        <button type="button" class="rule-btn" data-pt="none" data-text="ptNone">₹0 (Delhi / HR / UP)</button>
+      </div>
+      <span class="label" data-text="gratuityHeading">Gratuity in CTC</span>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-gratuity="true" data-text="gratIncluded">Included (4.81% of Basic)</button>
+        <button type="button" class="rule-btn" data-gratuity="false" data-text="gratExcluded">Excluded (0%)</button>
+      </div>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region, Sources &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="in-ctc-inhand.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=in-ctc-inhand&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
