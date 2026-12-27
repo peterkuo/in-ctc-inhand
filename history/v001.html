@@ -1,0 +1,1795 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="IN CTC to In-Hand Salary — offline Indian CTC breakdown into Basic, HRA, Special Allowance, Employee/Employer EPF (12%), Gratuity, Professional Tax, and monthly TDS for FY 2025–26.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="IN CTC to In-Hand Salary">
+  <meta property="og:description" content="Break down any Indian CTC package into monthly in-hand salary, EPF, Gratuity, Professional Tax, and FY 2025–26 TDS offline.">
+  <title>IN CTC to In-Hand Salary</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Noto Sans Devanagari", "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill[data-status="old"] { background: var(--warn-soft); color: var(--warn) }
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#inHandMonthly {
+  font-size: clamp(2.1rem, 7vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sub-metric {
+  font-size: 0.94rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.stack-bar {
+  display: flex;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--soft);
+  gap: 2px;
+}
+
+.bar-seg {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  transition: width 0.16s ease;
+}
+.bar-inhand { background: var(--accent) }
+.bar-retirals { background: #c58a2d }
+.bar-tax { background: var(--danger) }
+
+.legend {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.swatch-inhand { background: var(--accent) }
+.swatch-retirals { background: #c58a2d }
+.swatch-tax { background: var(--danger) }
+
+.hero-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.86rem;
+}
+
+.tds-badge {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.84rem }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.preset-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pill-sm {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 4px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.pill-sm[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 56px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"],
+.text-num {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-row-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn {
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 8px 8px;
+  min-height: 44px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.old-box[hidden] { display: none }
+.old-box {
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+
+.breakdown-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.payslip {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.payslip th,
+.payslip td {
+  padding: 7px 6px;
+  text-align: start;
+  border-bottom: 1px solid var(--line);
+}
+
+.payslip thead th {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 600;
+  border-bottom: 2px solid var(--line);
+}
+
+.payslip .num-col {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.payslip .group-row th {
+  padding-top: 12px;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  background: transparent;
+}
+
+.payslip .subtotal-row td {
+  font-weight: 700;
+  background: var(--bg);
+}
+
+.payslip .ded {
+  color: var(--danger);
+}
+
+.payslip .total-row td {
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-bottom: 0;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.btn-primary,
+.btn-secondary {
+  flex: 1 1 8.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-secondary {
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .two-col { grid-template-columns: 1fr }
+  .seg-row-3 { grid-template-columns: 1fr }
+  .payslip { font-size: 0.84rem }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+.help-section {
+  display: grid;
+  gap: 6px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rule-list {
+  display: grid;
+  gap: 6px;
+  margin-block: 4px;
+}
+
+.rule-btn {
+  text-align: start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.rule-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">IN CTC to In-Hand Salary</strong>
+          <span class="region-badge" data-text="regionBadge">India · IN</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated Monthly In-Hand</span>
+        <span id="regimePill" class="status-pill" data-status="safe">New Regime FY25–26</span>
+      </div>
+      <div class="hero-metric">
+        <output id="inHandMonthly" dir="ltr">₹0</output>
+        <span id="inHandAnnual" class="sub-metric" dir="ltr"></span>
+      </div>
+      <div class="stack-bar" role="img" aria-label="CTC distribution bar">
+        <span id="barInHand" class="bar-seg bar-inhand"></span>
+        <span id="barRetirals" class="bar-seg bar-retirals"></span>
+        <span id="barTax" class="bar-seg bar-tax"></span>
+      </div>
+      <div class="legend" dir="ltr">
+        <span class="leg-item"><i class="swatch swatch-inhand"></i><span id="legInHand">In-Hand</span></span>
+        <span class="leg-item"><i class="swatch swatch-retirals"></i><span id="legRetirals">EPF + Gratuity</span></span>
+        <span class="leg-item"><i class="swatch swatch-tax"></i><span id="legTax">TDS + PT</span></span>
+      </div>
+      <div class="hero-foot">
+        <span id="tdsStatusBadge" class="tds-badge" dir="ltr">0% TDS (u/s 87A)</span>
+        <span id="compareAlt" class="muted num" dir="ltr"></span>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <div class="label-row">
+          <label for="ctcInput" class="label" data-text="ctcLabel">Annual CTC (₹ Lakhs)</label>
+          <small id="ctcEquiv" class="muted num" dir="ltr"></small>
+        </div>
+        <div class="preset-row" role="group" aria-label="CTC presets">
+          <button type="button" class="pill-sm" data-ctc="6">₹6L</button>
+          <button type="button" class="pill-sm" data-ctc="12">₹12L</button>
+          <button type="button" class="pill-sm" data-ctc="18">₹18L</button>
+          <button type="button" class="pill-sm" data-ctc="24">₹24L</button>
+          <button type="button" class="pill-sm" data-ctc="36">₹36L</button>
+        </div>
+        <div class="stepper">
+          <button id="ctcDown" type="button" aria-label="-1L">−1L</button>
+          <input id="ctcInput" type="number" inputmode="decimal" min="1" max="500" step="0.5" value="12">
+          <button id="ctcUp" type="button" aria-label="+1L">+1L</button>
+        </div>
+        <input id="ctcRange" type="range" min="3" max="60" step="0.5" value="12" aria-label="Annual CTC slider">
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="regimeLabel">Income Tax Regime (FY 2025–26)</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-regime="new" data-text="regimeNew">New Regime (Default)</button>
+          <button type="button" class="mode-btn" data-regime="old" data-text="regimeOld">Old Regime</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="epfLabel">EPF Contribution (12% Employer + 12% Employee)</span>
+        <div class="seg-row-3" role="group">
+          <button type="button" class="mode-btn" data-epf="cap" data-text="epfCap">₹1,800/mo Cap</button>
+          <button type="button" class="mode-btn" data-epf="full" data-text="epfFull">12% of Basic</button>
+          <button type="button" class="mode-btn" data-epf="none" data-text="epfNone">No EPF (0%)</button>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <span class="label" data-text="basicLabel">Basic Salary %</span>
+          <div class="mode-row" role="group">
+            <button type="button" class="mode-btn" data-basic="40" data-text="basic40">40% of CTC</button>
+            <button type="button" class="mode-btn" data-basic="50" data-text="basic50">50% of CTC</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="label" data-text="cityLabel">City Category (HRA)</span>
+          <div class="mode-row" role="group">
+            <button type="button" class="mode-btn" data-metro="true" data-text="cityMetro">Metro (50%)</button>
+            <button type="button" class="mode-btn" data-metro="false" data-text="cityNonMetro">Non-Metro (40%)</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="oldRegimeBox" class="two-col old-box" hidden>
+        <div class="field">
+          <label for="rentInput" class="label" data-text="rentLabel">Monthly Rent Paid (₹, Old Regime HRA)</label>
+          <input id="rentInput" class="text-num" type="number" inputmode="numeric" min="0" max="500000" step="1000" value="0">
+        </div>
+        <div class="field">
+          <label for="extra80cInput" class="label" data-text="extra80cLabel">Extra 80C / Tax-Saving (₹/yr)</label>
+          <input id="extra80cInput" class="text-num" type="number" inputmode="numeric" min="0" max="500000" step="5000" value="0">
+        </div>
+      </div>
+    </section>
+
+    <section class="card breakdown-card">
+      <div class="breakdown-head">
+        <h2 class="chart-title" data-text="breakdownTitle">CTC → Monthly &amp; Annual Payslip</h2>
+        <span id="taxableNote" class="muted num"></span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="payslip">
+          <thead>
+            <tr>
+              <th scope="col" data-text="colComponent">Component</th>
+              <th scope="col" class="num-col" data-text="colMonthly">Monthly</th>
+              <th scope="col" class="num-col" data-text="colAnnual">Annual</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="group-row"><th colspan="3" scope="colgroup" data-text="secEarnings">Earnings (Gross Components)</th></tr>
+            <tr><td data-text="rowBasic">Basic Salary</td><td id="mBasic" class="num-col" dir="ltr"></td><td id="aBasic" class="num-col" dir="ltr"></td></tr>
+            <tr><td data-text="rowHra">House Rent Allowance (HRA)</td><td id="mHra" class="num-col" dir="ltr"></td><td id="aHra" class="num-col" dir="ltr"></td></tr>
+            <tr><td data-text="rowSpecial">Special Allowance</td><td id="mSpecial" class="num-col" dir="ltr"></td><td id="aSpecial" class="num-col" dir="ltr"></td></tr>
+            <tr class="subtotal-row"><td data-text="rowGross">Gross Salary</td><td id="mGross" class="num-col" dir="ltr"></td><td id="aGross" class="num-col" dir="ltr"></td></tr>
+
+            <tr class="group-row"><th colspan="3" scope="colgroup" data-text="secEmployer">Employer Retirals (in CTC, outside Gross)</th></tr>
+            <tr><td data-text="rowEmpEpf">Employer EPF (12%)</td><td id="mEmpEpf" class="num-col" dir="ltr"></td><td id="aEmpEpf" class="num-col" dir="ltr"></td></tr>
+            <tr><td data-text="rowGratuity">Gratuity (4.81% of Basic)</td><td id="mGratuity" class="num-col" dir="ltr"></td><td id="aGratuity" class="num-col" dir="ltr"></td></tr>
+            <tr class="subtotal-row"><td data-text="rowTotalCtc">Total Annual CTC</td><td id="mCtc" class="num-col" dir="ltr"></td><td id="aCtc" class="num-col" dir="ltr"></td></tr>
+
+            <tr class="group-row"><th colspan="3" scope="colgroup" data-text="secDeductions">Monthly Deductions (from Gross)</th></tr>
+            <tr><td data-text="rowEeEpf">Employee EPF (12%)</td><td id="mEeEpf" class="num-col ded" dir="ltr"></td><td id="aEeEpf" class="num-col ded" dir="ltr"></td></tr>
+            <tr><td data-text="rowPt">Professional Tax (PT)</td><td id="mPt" class="num-col ded" dir="ltr"></td><td id="aPt" class="num-col ded" dir="ltr"></td></tr>
+            <tr><td data-text="rowTds">Income Tax / Monthly TDS (incl. 4% Cess)</td><td id="mTds" class="num-col ded" dir="ltr"></td><td id="aTds" class="num-col ded" dir="ltr"></td></tr>
+
+            <tr class="total-row"><td data-text="rowInHand">Net In-Hand Salary</td><td id="mInHand" class="num-col" dir="ltr"></td><td id="aInHand" class="num-col" dir="ltr"></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="action-row">
+        <button id="shareBtn" type="button" class="btn-primary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>
+          <span data-text="share">Share</span>
+        </button>
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy breakdown</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="settingsHeading">Statutory &amp; State Options</h3>
+      <span class="label" data-text="ptHeading">Professional Tax (PT)</span>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-pt="standard" data-text="ptStandard">₹200/mo (KA / TN / TG / WB)</button>
+        <button type="button" class="rule-btn" data-pt="mh" data-text="ptMh">₹2,500/yr (Maharashtra)</button>
+        <button type="button" class="rule-btn" data-pt="none" data-text="ptNone">₹0 (Delhi / HR / UP)</button>
+      </div>
+      <span class="label" data-text="gratuityHeading">Gratuity in CTC</span>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-gratuity="true" data-text="gratIncluded">Included (4.81% of Basic)</button>
+        <button type="button" class="rule-btn" data-gratuity="false" data-text="gratExcluded">Excluded (0%)</button>
+      </div>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region, Sources &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=in-ctc-inhand&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class India-specific app: UI supports Hindi (hi) + English (en).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "IN CTC to In-Hand Salary",
+    "regionBadge": "India · IN",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Rules",
+    "close": "Close",
+    "heroLabel": "Estimated Monthly In-Hand",
+    "perMonth": "/ mo",
+    "annualSub": "{annual} / yr · {pct}% of CTC",
+    "regimePillNew": "New Regime FY25–26",
+    "regimePillOld": "Old Regime",
+    "zeroTdsBadge": "0% TDS (u/s 87A)",
+    "compareDiffBetter": "vs {alt}: {diff}/mo more",
+    "compareDiffLess": "vs {alt}: {diff}/mo",
+    "compareDiffSame": "Same as {alt}",
+    "altNameNew": "New Regime",
+    "altNameOld": "Old Regime",
+    "legendInHand": "In-Hand ({pct}%)",
+    "legendRetirals": "EPF + Gratuity ({pct}%)",
+    "legendTaxPt": "TDS + PT ({pct}%)",
+    "ctcLabel": "Annual CTC (₹ Lakhs)",
+    "ctcAnnualEquiv": "= {inr} / yr",
+    "regimeLabel": "Income Tax Regime (FY 2025–26)",
+    "regimeNew": "New Regime (Default)",
+    "regimeOld": "Old Regime",
+    "epfLabel": "EPF Contribution (12% Employer + 12% Employee)",
+    "epfCap": "₹1,800/mo Cap",
+    "epfFull": "12% of Basic",
+    "epfNone": "No EPF (0%)",
+    "basicLabel": "Basic Salary %",
+    "basic40": "40% of CTC",
+    "basic50": "50% of CTC",
+    "cityLabel": "City Category (HRA)",
+    "cityMetro": "Metro (50%)",
+    "cityNonMetro": "Non-Metro (40%)",
+    "rentLabel": "Monthly Rent Paid (₹, Old Regime HRA)",
+    "extra80cLabel": "Extra 80C / Tax-Saving (₹/yr)",
+    "breakdownTitle": "CTC → Monthly & Annual Payslip",
+    "colComponent": "Component",
+    "colMonthly": "Monthly",
+    "colAnnual": "Annual",
+    "secEarnings": "Earnings (Gross Components)",
+    "rowBasic": "Basic Salary",
+    "rowHra": "House Rent Allowance (HRA)",
+    "rowSpecial": "Special Allowance",
+    "rowGross": "Gross Salary",
+    "secEmployer": "Employer Retirals (in CTC, outside Gross)",
+    "rowEmpEpf": "Employer EPF (12%)",
+    "rowGratuity": "Gratuity (4.81% of Basic)",
+    "rowTotalCtc": "Total Annual CTC",
+    "secDeductions": "Monthly Deductions (from Gross)",
+    "rowEeEpf": "Employee EPF (12%)",
+    "rowPt": "Professional Tax (PT)",
+    "rowTds": "Income Tax / Monthly TDS (incl. 4% Cess)",
+    "rowTaxable": "Taxable Income ({std} std. ded.)",
+    "rowInHand": "Net In-Hand Salary",
+    "share": "Share",
+    "copySummary": "Copy breakdown",
+    "reset": "Reset",
+    "copied": "Payslip breakdown copied.",
+    "shared": "Shared breakdown.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset to ₹12L default.",
+    "undo": "Undo",
+    "disclaimerShort": "For local estimation only (India FY 2025–26). Not official tax, payroll, or legal advice.",
+    "settingsHeading": "Statutory & State Options",
+    "ptHeading": "Professional Tax (PT)",
+    "ptStandard": "₹200/mo (KA / TN / TG / WB)",
+    "ptMh": "₹2,500/yr (Maharashtra)",
+    "ptNone": "₹0 (Delhi / HR / UP)",
+    "gratuityHeading": "Gratuity in CTC",
+    "gratIncluded": "Included (4.81% of Basic)",
+    "gratExcluded": "Excluded (0%)",
+    "regionHeading": "Applicable Region, Sources & Disclaimer",
+    "regionNotice": "Built exclusively for Indian salaried CTC packages (India / IN) using FY 2025–26 (AY 2026–27) statutory rules: Union Budget 2025 New Regime slabs (₹0–4L 0%, ₹4–8L 5%, ₹8–12L 10%, ₹12–16L 15%, ₹16–20L 20%, ₹20–24L 25%, >₹24L 30%; ₹75,000 Standard Deduction; Sec 87A zero-tax rebate up to ₹12L taxable / ₹12.75L gross with marginal relief), Old Regime (₹50,000 Std. Ded., Sec 10(13A) HRA, Sec 80C ₹1.5L cap), 4% Health & Education Cess, EPF Act 12% (₹15,000/mo wage ceiling option), Payment of Gratuity Act (15/26 ≈ 4.81% of Basic), and state Professional Tax (Art. 276 ₹2,500/yr cap). For local estimation reference only — not official legal, tax, or financial advice.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "moreApps": "More apps by TaiOne ↗",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "India CTC to In-Hand ({regime}, FY 2025-26)\nAnnual CTC: {ctc} · Gross: {gross}/yr\nBasic: {basic}/mo · HRA: {hra}/mo · Special: {special}/mo\nDeductions: EE EPF {eeEpf}/mo · PT {pt}/mo · TDS {tds}/mo\nEmployer Retirals: ER EPF {erEpf}/mo · Gratuity {gratuity}/mo\nEstimated In-Hand: {inHand}/mo ({inHandYr}/yr)"
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "appTitle": "भारत CTC से इन-हैंड सैलरी",
+    "regionBadge": "केवल भारत · IN",
+    "language": "भाषा",
+    "auto": "स्वतः",
+    "help": "सहायता व नियम",
+    "close": "बंद करें",
+    "heroLabel": "अनुमानित मासिक इन-हैंड सैलरी",
+    "perMonth": "/ माह",
+    "annualSub": "{annual} / वर्ष · CTC का {pct}%",
+    "regimePillNew": "नई कर व्यवस्था FY25–26",
+    "regimePillOld": "पुरानी कर व्यवस्था",
+    "zeroTdsBadge": "0% TDS (धारा 87A)",
+    "compareDiffBetter": "{alt} से {diff}/माह अधिक",
+    "compareDiffLess": "{alt} से {diff}/माह",
+    "compareDiffSame": "{alt} के बराबर",
+    "altNameNew": "नई व्यवस्था",
+    "altNameOld": "पुरानी व्यवस्था",
+    "legendInHand": "इन-हैंड ({pct}%)",
+    "legendRetirals": "EPF + ग्रेच्युटी ({pct}%)",
+    "legendTaxPt": "TDS + PT ({pct}%)",
+    "ctcLabel": "वार्षिक CTC (₹ लाख में)",
+    "ctcAnnualEquiv": "= {inr} / वर्ष",
+    "regimeLabel": "आयकर व्यवस्था (FY 2025–26)",
+    "regimeNew": "नई व्यवस्था (डिफ़ॉल्ट)",
+    "regimeOld": "पुरानी व्यवस्था",
+    "epfLabel": "EPF योगदान (12% नियोक्ता + 12% कर्मचारी)",
+    "epfCap": "₹1,800/माह सीमा",
+    "epfFull": "Basic का 12%",
+    "epfNone": "EPF नहीं (0%)",
+    "basicLabel": "बेसिक सैलरी %",
+    "basic40": "CTC का 40%",
+    "basic50": "CTC का 50%",
+    "cityLabel": "शहर श्रेणी (HRA)",
+    "cityMetro": "मेट्रो (50%)",
+    "cityNonMetro": "नॉन-मेट्रो (40%)",
+    "rentLabel": "मासिक किराया (₹, पुरानी व्यवस्था HRA)",
+    "extra80cLabel": "अतिरिक्त 80C बचत (₹/वर्ष)",
+    "breakdownTitle": "CTC → मासिक व वार्षिक पे-स्लिप",
+    "colComponent": "मद",
+    "colMonthly": "मासिक",
+    "colAnnual": "वार्षिक",
+    "secEarnings": "आय (ग्रॉस सैलरी के हिस्से)",
+    "rowBasic": "बेसिक सैलरी (Basic)",
+    "rowHra": "मकान किराया भत्ता (HRA)",
+    "rowSpecial": "स्पेशल अलाउंस",
+    "rowGross": "ग्रॉस सैलरी (Gross)",
+    "secEmployer": "नियोक्ता रिटायरल (CTC में शामिल, ग्रॉस से बाहर)",
+    "rowEmpEpf": "नियोक्ता EPF (12%)",
+    "rowGratuity": "ग्रेच्युटी (Basic का 4.81%)",
+    "rowTotalCtc": "कुल वार्षिक CTC",
+    "secDeductions": "मासिक कटौती (ग्रॉस से)",
+    "rowEeEpf": "कर्मचारी EPF (12%)",
+    "rowPt": "प्रोफेशनल टैक्स (PT)",
+    "rowTds": "आयकर / मासिक TDS (4% सेस सहित)",
+    "rowTaxable": "करयोग्य आय ({std} मानक कटौती)",
+    "rowInHand": "शुद्ध इन-हैंड सैलरी",
+    "share": "शेयर करें",
+    "copySummary": "विवरण कॉपी करें",
+    "reset": "रीसेट",
+    "copied": "पे-स्लिप विवरण कॉपी हो गया।",
+    "shared": "विवरण शेयर किया गया।",
+    "copyFallback": "कॉपी नहीं हो सका। कृपया स्क्रीन से चुनकर कॉपी करें।",
+    "resetDone": "मान ₹12 लाख डिफ़ॉल्ट पर रीसेट हुए।",
+    "undo": "पूर्ववत करें",
+    "disclaimerShort": "केवल स्थानीय अनुमान हेतु (भारत FY 2025–26)। यह आधिकारिक कर, वेतन या कानूनी सलाह नहीं है।",
+    "settingsHeading": "वैधानिक व राज्य विकल्प",
+    "ptHeading": "प्रोफेशनल टैक्स (PT)",
+    "ptStandard": "₹200/माह (KA / TN / TG / WB)",
+    "ptMh": "₹2,500/वर्ष (महाराष्ट्र)",
+    "ptNone": "₹0 (दिल्ली / HR / UP)",
+    "gratuityHeading": "CTC में ग्रेच्युटी",
+    "gratIncluded": "शामिल (Basic का 4.81%)",
+    "gratExcluded": "शामिल नहीं (0%)",
+    "regionHeading": "लागू क्षेत्र, स्रोत और अस्वीकरण",
+    "regionNotice": "केवल भारतीय वेतनभोगी CTC पैकेज (भारत / IN) के लिए FY 2025–26 (AY 2026–27) नियमों पर आधारित: केंद्रीय बजट 2025 नई कर व्यवस्था स्लैब (₹0–4L 0%, ₹4–8L 5%, ₹8–12L 10%, ₹12–16L 15%, ₹16–20L 20%, ₹20–24L 25%, >₹24L 30%; ₹75,000 मानक कटौती; धारा 87A ₹12L करयोग्य / ₹12.75L ग्रॉस तक 0 टैक्स व मार्जिनल रिलीफ), पुरानी व्यवस्था (₹50,000 मानक कटौती, धारा 10(13A) HRA, 80C ₹1.5L सीमा), 4% स्वास्थ्य व शिक्षा उपकर, EPF 12% (₹15,000 वेतन सीमा विकल्प), ग्रेच्युटी अधिनियम (15/26 ≈ Basic का 4.81%), तथा राज्य प्रोफेशनल टैक्स। यह केवल स्थानीय अनुमान संदर्भ के लिए है — आधिकारिक कानूनी, कर या वित्तीय सलाह नहीं।",
+    "pastTitle": "पुराने संस्करण",
+    "pastCurrent": "वर्तमान संस्करण",
+    "pastHint": "नए टैब में अलग सेटिंग्स के साथ पुराना संस्करण खोलें या HTML डाउनलोड करें। आपका वर्तमान ऐप वैसा ही रहेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "पुनः प्रयास के लिए इंटरनेट से जुड़ें और संस्करण इतिहास फिर से खोलें।",
+    "installApple": "Safari में Share → Add to Home Screen → Add टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेनू खोलें और Install या Add to Home screen चुनें।",
+    "download": "ऑफ़लाइन HTML डाउनलोड करें",
+    "browserUpdates": "पेज खोलने पर आपका ब्राउज़र स्वतः अपडेट जांचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट जांचें और इंस्टॉल करें” चुनें। नया संस्करण अगली बार खोलने पर लागू होगा।",
+    "downloadHelp": "वर्तमान संस्करण को ऑफ़लाइन HTML फ़ाइल के रूप में सहेजें। इससे इंस्टॉल किया गया ऐप अपडेट नहीं होता।",
+    "fixedVersion": "यह HTML फ़ाइल ऑनलाइन होने पर भी स्वतः अपडेट नहीं होती। नए संस्करण के लिए फिर से डाउनलोड करें।",
+    "author": "TaiOne का उच्चारण Taiwan जैसा है। यदि ये छोटे टूल आपका दिन आसान बनाते हैं, तो उम्मीद है ये ताइवान को आपके थोड़ा और करीब लाएँगे।",
+    "moreApps": "TaiOne के और ऐप्स ↗",
+    "feedback": "समस्या / सुझाव / अनुरोध भेजें",
+    "checkUpdate": "अपडेट जांचें और इंस्टॉल करें",
+    "checking": "जांच हो रही है…",
+    "latest": "पहले से नवीनतम संस्करण है।",
+    "updated": "अपडेट सहेजा गया। अगली बार ऐप खोलने पर लागू होगा।",
+    "updateFailed": "अपडेट विफल रहा। ऑनलाइन होने पर पुनः प्रयास करें।",
+    "summaryTemplate": "भारत CTC से इन-हैंड ({regime}, FY 2025-26)\nवार्षिक CTC: {ctc} · ग्रॉस: {gross}/वर्ष\nबेसिक: {basic}/माह · HRA: {hra}/माह · स्पेशल: {special}/माह\nकटौती: EE EPF {eeEpf}/माह · PT {pt}/माह · TDS {tds}/माह\nनियोक्ता रिटायरल: ER EPF {erEpf}/माह · ग्रेच्युटी {gratuity}/माह\nअनुमानित इन-हैंड: {inHand}/माह ({inHandYr}/वर्ष)"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Indian CTC to In-Hand Salary Engine — FY 2025–26 (AY 2026–27)
+// Pure client-side statutory model: Basic, HRA, Special Allowance,
+// Employee/Employer EPF (12% / ₹1,800 cap), Gratuity (4.81%),
+// Professional Tax, and Income Tax + 4% Cess (New & Old Regimes).
+
+const DEFAULT_CONFIG = Object.freeze({
+  schemaVersion: 1,
+  ctcLakh: 12,
+  regime: 'new',        // 'new' | 'old'
+  epfMode: 'cap',       // 'cap' | 'full' | 'none'
+  basicPct: 40,         // 40 | 50 (% of CTC)
+  metro: true,          // true = 50% of Basic HRA, false = 40%
+  gratuityInCtc: true,  // true = 4.81% of Basic included in CTC
+  ptMode: 'standard',   // 'standard' (₹2,400/yr) | 'mh' (₹2,500/yr) | 'none' (₹0)
+  monthlyRent: 0,       // Old Regime HRA exemption input (INR/mo)
+  extra80c: 0           // Old Regime additional 80C/deductions (INR/yr)
+});
+
+const GRATUITY_RATE = 15 / (26 * 12); // ~4.8077% of Basic per Payment of Gratuity Act
+
+function clamp(n, min, max) {
+  return Math.min(max, Math.max(min, n));
+}
+
+function normalizeConfig(raw = {}) {
+  const ctcNum = Number(raw.ctcLakh);
+  const ctcLakh = Number.isFinite(ctcNum) ? Math.round(clamp(ctcNum, 1, 500) * 100) / 100 : DEFAULT_CONFIG.ctcLakh;
+  const regime = raw.regime === 'old' ? 'old' : 'new';
+  const epfMode = ['cap', 'full', 'none'].includes(raw.epfMode) ? raw.epfMode : DEFAULT_CONFIG.epfMode;
+  const basicPct = Number(raw.basicPct) === 50 ? 50 : 40;
+  const metro = typeof raw.metro === 'boolean' ? raw.metro : DEFAULT_CONFIG.metro;
+  const gratuityInCtc = typeof raw.gratuityInCtc === 'boolean' ? raw.gratuityInCtc : DEFAULT_CONFIG.gratuityInCtc;
+  const ptMode = ['standard', 'mh', 'none'].includes(raw.ptMode) ? raw.ptMode : DEFAULT_CONFIG.ptMode;
+  const rentNum = Number(raw.monthlyRent);
+  const monthlyRent = Number.isFinite(rentNum) ? Math.round(clamp(rentNum, 0, 500000)) : 0;
+  const extraNum = Number(raw.extra80c);
+  const extra80c = Number.isFinite(extraNum) ? Math.round(clamp(extraNum, 0, 500000)) : 0;
+  return {
+    schemaVersion: 1,
+    ctcLakh,
+    regime,
+    epfMode,
+    basicPct,
+    metro,
+    gratuityInCtc,
+    ptMode,
+    monthlyRent,
+    extra80c
+  };
+}
+
+function formatINR(amount, withSign = false) {
+  const rounded = Math.round(Number(amount) || 0);
+  const abs = Math.abs(rounded);
+  const str = String(abs);
+  let grouped;
+  if (str.length <= 3) {
+    grouped = str;
+  } else {
+    const last3 = str.slice(-3);
+    const rest = str.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',');
+    grouped = rest + ',' + last3;
+  }
+  const prefix = rounded < 0 ? '−' : (withSign && rounded > 0 ? '+' : '');
+  return prefix + '₹' + grouped;
+}
+
+function computeSlabTax(income, slabs) {
+  let tax = 0;
+  let prev = 0;
+  for (const [limit, rate] of slabs) {
+    if (income <= prev) break;
+    const band = Math.min(income, limit) - prev;
+    tax += band * rate;
+    prev = limit;
+  }
+  return tax;
+}
+
+function applySurcharge(tax, taxableIncome, brackets) {
+  let rate = 0;
+  let threshold = 0;
+  let prevRate = 0;
+  for (const [limit, r] of brackets) {
+    if (taxableIncome > limit) {
+      threshold = limit;
+      prevRate = rate;
+      rate = r;
+    }
+  }
+  if (rate === 0) return 0;
+  const rawSurcharge = tax * rate;
+  // Marginal relief at surcharge threshold: total tax+surcharge cannot exceed
+  // tax+surcharge at threshold + excess income over threshold.
+  const taxAtThreshold = tax; // Approximation for continuous slab rate above 50L
+  const excessIncome = taxableIncome - threshold;
+  const prevTotal = taxAtThreshold * (1 + prevRate);
+  const rawTotal = tax + rawSurcharge;
+  if (rawTotal > prevTotal + excessIncome) {
+    return Math.max(0, (prevTotal + excessIncome) - tax);
+  }
+  return rawSurcharge;
+}
+
+function computeIncomeTaxForRegime(params) {
+  const { grossAnnual, basicAnnual, hraAnnual, employeeEpfAnnual, ptAnnual, regime, metro, monthlyRent, extra80c } = params;
+
+  if (regime === 'new') {
+    const standardDeduction = Math.min(grossAnnual, 75000);
+    const taxableIncome = Math.max(0, grossAnnual - standardDeduction);
+    const slabs = [
+      [400000, 0],
+      [800000, 0.05],
+      [1200000, 0.10],
+      [1600000, 0.15],
+      [2000000, 0.20],
+      [2400000, 0.25],
+      [Infinity, 0.30]
+    ];
+    let baseTax = computeSlabTax(taxableIncome, slabs);
+    let rebate87A = 0;
+    let marginalRelief = 0;
+    if (taxableIncome <= 1200000) {
+      rebate87A = baseTax;
+      baseTax = 0;
+    } else {
+      const excess = taxableIncome - 1200000;
+      if (baseTax > excess) {
+        marginalRelief = baseTax - excess;
+        baseTax = excess;
+      }
+    }
+    const surcharge = applySurcharge(baseTax, taxableIncome, [
+      [5000000, 0.10],
+      [10000000, 0.15],
+      [20000000, 0.25]
+    ]);
+    const cess = (baseTax + surcharge) * 0.04;
+    const annualTax = Math.round(baseTax + surcharge + cess);
+    return {
+      regime: 'new',
+      standardDeduction,
+      hraExemption: 0,
+      sec80c: 0,
+      ptDeduction: 0,
+      taxableIncome,
+      baseTax: Math.round(baseTax),
+      rebate87A: Math.round(rebate87A),
+      marginalRelief: Math.round(marginalRelief),
+      surcharge: Math.round(surcharge),
+      cess: Math.round(cess),
+      annualTax
+    };
+  }
+
+  // Old Tax Regime
+  const standardDeduction = Math.min(grossAnnual, 50000);
+  const annualRent = Math.max(0, monthlyRent * 12);
+  const hraExemption = annualRent > 0
+    ? Math.round(Math.max(0, Math.min(
+      hraAnnual,
+      basicAnnual * (metro ? 0.50 : 0.40),
+      annualRent - 0.10 * basicAnnual
+    )))
+    : 0;
+  const sec80c = Math.min(150000, employeeEpfAnnual + Math.max(0, extra80c));
+  const ptDeduction = ptAnnual;
+  const taxableIncome = Math.max(0, grossAnnual - standardDeduction - ptDeduction - hraExemption - sec80c);
+  const slabs = [
+    [250000, 0],
+    [500000, 0.05],
+    [1000000, 0.20],
+    [Infinity, 0.30]
+  ];
+  let baseTax = computeSlabTax(taxableIncome, slabs);
+  let rebate87A = 0;
+  if (taxableIncome <= 500000) {
+    rebate87A = Math.min(12500, baseTax);
+    baseTax = Math.max(0, baseTax - rebate87A);
+  }
+  const surcharge = applySurcharge(baseTax, taxableIncome, [
+    [5000000, 0.10],
+    [10000000, 0.15],
+    [20000000, 0.25],
+    [50000000, 0.37]
+  ]);
+  const cess = (baseTax + surcharge) * 0.04;
+  const annualTax = Math.round(baseTax + surcharge + cess);
+  return {
+    regime: 'old',
+    standardDeduction,
+    hraExemption,
+    sec80c,
+    ptDeduction,
+    taxableIncome,
+    baseTax: Math.round(baseTax),
+    rebate87A: Math.round(rebate87A),
+    marginalRelief: 0,
+    surcharge: Math.round(surcharge),
+    cess: Math.round(cess),
+    annualTax
+  };
+}
+
+function computeCtcBreakdown(rawConfig) {
+  const cfg = normalizeConfig(rawConfig);
+  const annualCtc = Math.round(cfg.ctcLakh * 100000);
+  const basicAnnual = Math.round(annualCtc * (cfg.basicPct / 100));
+  const hraAnnual = Math.round(basicAnnual * (cfg.metro ? 0.50 : 0.40));
+
+  const epfWageCapAnnual = 180000; // ₹15,000/month statutory ceiling
+  const epfBaseAnnual = cfg.epfMode === 'none'
+    ? 0
+    : (cfg.epfMode === 'cap' ? Math.min(basicAnnual, epfWageCapAnnual) : basicAnnual);
+  const employerEpfAnnual = Math.round(epfBaseAnnual * 0.12);
+  const employeeEpfAnnual = employerEpfAnnual;
+  const gratuityAnnual = cfg.gratuityInCtc ? Math.round(basicAnnual * GRATUITY_RATE) : 0;
+
+  const grossAnnual = Math.max(0, annualCtc - employerEpfAnnual - gratuityAnnual);
+  const specialAnnual = Math.max(0, grossAnnual - basicAnnual - hraAnnual);
+
+  const monthlyGrossApprox = grossAnnual / 12;
+  let ptAnnual = 0;
+  if (cfg.ptMode === 'standard') {
+    ptAnnual = monthlyGrossApprox >= 15000 ? 2400 : 0;
+  } else if (cfg.ptMode === 'mh') {
+    ptAnnual = monthlyGrossApprox > 10000 ? 2500 : 0;
+  }
+
+  const taxActive = computeIncomeTaxForRegime({
+    grossAnnual,
+    basicAnnual,
+    hraAnnual,
+    employeeEpfAnnual,
+    ptAnnual,
+    regime: cfg.regime,
+    metro: cfg.metro,
+    monthlyRent: cfg.monthlyRent,
+    extra80c: cfg.extra80c
+  });
+
+  const altRegime = cfg.regime === 'new' ? 'old' : 'new';
+  const taxAlt = computeIncomeTaxForRegime({
+    grossAnnual,
+    basicAnnual,
+    hraAnnual,
+    employeeEpfAnnual,
+    ptAnnual,
+    regime: altRegime,
+    metro: cfg.metro,
+    monthlyRent: cfg.monthlyRent,
+    extra80c: cfg.extra80c
+  });
+
+  const annualInHand = Math.max(0, grossAnnual - employeeEpfAnnual - ptAnnual - taxActive.annualTax);
+  const altAnnualInHand = Math.max(0, grossAnnual - employeeEpfAnnual - ptAnnual - taxAlt.annualTax);
+
+  const perMonth = v => Math.round(v / 12);
+
+  const annual = {
+    ctc: annualCtc,
+    basic: basicAnnual,
+    hra: hraAnnual,
+    special: specialAnnual,
+    gross: grossAnnual,
+    employerEpf: employerEpfAnnual,
+    gratuity: gratuityAnnual,
+    employeeEpf: employeeEpfAnnual,
+    pt: ptAnnual,
+    tds: taxActive.annualTax,
+    inHand: annualInHand
+  };
+
+  const monthly = {
+    ctc: perMonth(annualCtc),
+    basic: perMonth(basicAnnual),
+    hra: perMonth(hraAnnual),
+    special: perMonth(specialAnnual),
+    gross: perMonth(grossAnnual),
+    employerEpf: perMonth(employerEpfAnnual),
+    gratuity: perMonth(gratuityAnnual),
+    employeeEpf: perMonth(employeeEpfAnnual),
+    pt: perMonth(ptAnnual),
+    tds: perMonth(taxActive.annualTax),
+    inHand: perMonth(annualInHand)
+  };
+
+  const retiralsTotal = employerEpfAnnual + gratuityAnnual + employeeEpfAnnual;
+  const taxAndPtTotal = taxActive.annualTax + ptAnnual;
+  const shares = annualCtc > 0 ? {
+    inHandPct: Math.round((annualInHand / annualCtc) * 1000) / 10,
+    retiralsPct: Math.round((retiralsTotal / annualCtc) * 1000) / 10,
+    taxPtPct: Math.round((taxAndPtTotal / annualCtc) * 1000) / 10
+  } : { inHandPct: 0, retiralsPct: 0, taxPtPct: 0 };
+
+  return {
+    config: cfg,
+    annual,
+    monthly,
+    tax: taxActive,
+    altRegime,
+    altMonthlyInHand: perMonth(altAnnualInHand),
+    monthlyDiffVsAlt: perMonth(annualInHand) - perMonth(altAnnualInHand),
+    shares
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    DEFAULT_CONFIG,
+    normalizeConfig,
+    formatINR,
+    computeIncomeTaxForRegime,
+    computeCtcBreakdown
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'in-ctc-inhand.language';
+const stateKey = 'in-ctc-inhand.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('archive:in-ctc-inhand:v001:' + stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_CONFIG);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_CONFIG);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_CONFIG);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('archive:in-ctc-inhand:v001:' + stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:in-ctc-inhand:v001:' + storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'in-ctc-inhand', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:in-ctc-inhand:v001:' + storageKey, choice);
+    else localStorage.removeItem('archive:in-ctc-inhand:v001:' + storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+function buildSummaryText(res) {
+  const t = messages[currentLang()];
+  return t.summaryTemplate
+    .replace('{regime}', res.config.regime === 'new' ? t.regimeNew : t.regimeOld)
+    .replace('{ctc}', formatINR(res.annual.ctc))
+    .replace('{gross}', formatINR(res.annual.gross))
+    .replace('{basic}', formatINR(res.monthly.basic))
+    .replace('{hra}', formatINR(res.monthly.hra))
+    .replace('{special}', formatINR(res.monthly.special))
+    .replace('{eeEpf}', formatINR(res.monthly.employeeEpf))
+    .replace('{pt}', formatINR(res.monthly.pt))
+    .replace('{tds}', formatINR(res.monthly.tds))
+    .replace('{erEpf}', formatINR(res.monthly.employerEpf))
+    .replace('{gratuity}', formatINR(res.monthly.gratuity))
+    .replace('{inHand}', formatINR(res.monthly.inHand))
+    .replace('{inHandYr}', formatINR(res.annual.inHand));
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const res = computeCtcBreakdown(state);
+  state = res.config;
+
+  // Hero summary
+  const pill = el('regimePill');
+  pill.dataset.status = state.regime;
+  pill.textContent = state.regime === 'new' ? t.regimePillNew : t.regimePillOld;
+
+  el('inHandMonthly').textContent = formatINR(res.monthly.inHand);
+  el('inHandAnnual').textContent = t.annualSub
+    .replace('{annual}', formatINR(res.annual.inHand))
+    .replace('{pct}', String(res.shares.inHandPct));
+
+  // Distribution bar
+  el('barInHand').style.width = res.shares.inHandPct + '%';
+  el('barRetirals').style.width = res.shares.retiralsPct + '%';
+  el('barTax').style.width = res.shares.taxPtPct + '%';
+
+  el('legInHand').textContent = t.legendInHand.replace('{pct}', String(res.shares.inHandPct));
+  el('legRetirals').textContent = t.legendRetirals.replace('{pct}', String(res.shares.retiralsPct));
+  el('legTax').textContent = t.legendTaxPt.replace('{pct}', String(res.shares.taxPtPct));
+
+  // TDS status & regime comparison
+  const effTdsRate = res.annual.gross > 0 ? Math.round((res.annual.tds / res.annual.gross) * 1000) / 10 : 0;
+  el('tdsStatusBadge').textContent = res.annual.tds === 0
+    ? t.zeroTdsBadge
+    : `TDS: ${formatINR(res.monthly.tds)}${t.perMonth} (${effTdsRate}%)`;
+
+  const altName = res.altRegime === 'new' ? t.altNameNew : t.altNameOld;
+  if (res.monthlyDiffVsAlt > 0) {
+    el('compareAlt').textContent = t.compareDiffBetter
+      .replace('{alt}', altName)
+      .replace('{diff}', formatINR(res.monthlyDiffVsAlt, true));
+  } else if (res.monthlyDiffVsAlt < 0) {
+    el('compareAlt').textContent = t.compareDiffLess
+      .replace('{alt}', altName)
+      .replace('{diff}', formatINR(res.monthlyDiffVsAlt));
+  } else {
+    el('compareAlt').textContent = t.compareDiffSame.replace('{alt}', altName);
+  }
+
+  // Controls sync
+  const ctcInput = el('ctcInput');
+  if (document.activeElement !== ctcInput) ctcInput.value = String(state.ctcLakh);
+  el('ctcRange').value = String(Math.min(60, Math.max(3, state.ctcLakh)));
+  el('ctcEquiv').textContent = t.ctcAnnualEquiv.replace('{inr}', formatINR(res.annual.ctc));
+
+  const oldBox = el('oldRegimeBox');
+  oldBox.hidden = state.regime !== 'old';
+  const rentInput = el('rentInput');
+  if (document.activeElement !== rentInput) rentInput.value = String(state.monthlyRent);
+  const extraInput = el('extra80cInput');
+  if (document.activeElement !== extraInput) extraInput.value = String(state.extra80c);
+
+  for (const btn of document.querySelectorAll('[data-ctc]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.ctc) === state.ctcLakh));
+  }
+  for (const btn of document.querySelectorAll('[data-regime]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.regime === state.regime));
+  }
+  for (const btn of document.querySelectorAll('[data-epf]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.epf === state.epfMode));
+  }
+  for (const btn of document.querySelectorAll('[data-basic]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.basic) === state.basicPct));
+  }
+  for (const btn of document.querySelectorAll('[data-metro]')) {
+    btn.setAttribute('aria-pressed', String((btn.dataset.metro === 'true') === state.metro));
+  }
+  for (const btn of document.querySelectorAll('[data-pt]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.pt === state.ptMode));
+  }
+  for (const btn of document.querySelectorAll('[data-gratuity]')) {
+    btn.setAttribute('aria-pressed', String((btn.dataset.gratuity === 'true') === state.gratuityInCtc));
+  }
+
+  // Payslip table
+  el('taxableNote').textContent = t.rowTaxable.replace('{std}', formatINR(res.tax.standardDeduction)) +
+    ': ' + formatINR(res.tax.taxableIncome);
+
+  const m = res.monthly;
+  const a = res.annual;
+  el('mBasic').textContent = formatINR(m.basic);
+  el('aBasic').textContent = formatINR(a.basic);
+  el('mHra').textContent = formatINR(m.hra);
+  el('aHra').textContent = formatINR(a.hra);
+  el('mSpecial').textContent = formatINR(m.special);
+  el('aSpecial').textContent = formatINR(a.special);
+  el('mGross').textContent = formatINR(m.gross);
+  el('aGross').textContent = formatINR(a.gross);
+
+  el('mEmpEpf').textContent = formatINR(m.employerEpf);
+  el('aEmpEpf').textContent = formatINR(a.employerEpf);
+  el('mGratuity').textContent = formatINR(m.gratuity);
+  el('aGratuity').textContent = formatINR(a.gratuity);
+  el('mCtc').textContent = formatINR(m.ctc);
+  el('aCtc').textContent = formatINR(a.ctc);
+
+  el('mEeEpf').textContent = m.employeeEpf > 0 ? '−' + formatINR(m.employeeEpf) : formatINR(0);
+  el('aEeEpf').textContent = a.employeeEpf > 0 ? '−' + formatINR(a.employeeEpf) : formatINR(0);
+  el('mPt').textContent = m.pt > 0 ? '−' + formatINR(m.pt) : formatINR(0);
+  el('aPt').textContent = a.pt > 0 ? '−' + formatINR(a.pt) : formatINR(0);
+  el('mTds').textContent = m.tds > 0 ? '−' + formatINR(m.tds) : formatINR(0);
+  el('aTds').textContent = a.tds > 0 ? '−' + formatINR(a.tds) : formatINR(0);
+
+  el('mInHand').textContent = formatINR(m.inHand);
+  el('aInHand').textContent = formatINR(a.inHand);
+}
+
+function updateState(patch) {
+  state = normalizeConfig({ ...state, ...patch });
+  saveState();
+  render();
+}
+
+// Event bindings
+for (const btn of document.querySelectorAll('[data-ctc]')) {
+  btn.onclick = () => updateState({ ctcLakh: Number(btn.dataset.ctc) });
+}
+for (const btn of document.querySelectorAll('[data-regime]')) {
+  btn.onclick = () => updateState({ regime: btn.dataset.regime });
+}
+for (const btn of document.querySelectorAll('[data-epf]')) {
+  btn.onclick = () => updateState({ epfMode: btn.dataset.epf });
+}
+for (const btn of document.querySelectorAll('[data-basic]')) {
+  btn.onclick = () => updateState({ basicPct: Number(btn.dataset.basic) });
+}
+for (const btn of document.querySelectorAll('[data-metro]')) {
+  btn.onclick = () => updateState({ metro: btn.dataset.metro === 'true' });
+}
+for (const btn of document.querySelectorAll('[data-pt]')) {
+  btn.onclick = () => updateState({ ptMode: btn.dataset.pt });
+}
+for (const btn of document.querySelectorAll('[data-gratuity]')) {
+  btn.onclick = () => updateState({ gratuityInCtc: btn.dataset.gratuity === 'true' });
+}
+
+el('ctcDown').onclick = () => updateState({ ctcLakh: Math.max(1, Math.round((state.ctcLakh - 1) * 10) / 10) });
+el('ctcUp').onclick = () => updateState({ ctcLakh: Math.min(500, Math.round((state.ctcLakh + 1) * 10) / 10) });
+el('ctcInput').oninput = () => {
+  const v = Number(el('ctcInput').value);
+  if (Number.isFinite(v) && v >= 1) updateState({ ctcLakh: v });
+};
+el('ctcInput').onblur = () => { el('ctcInput').value = String(state.ctcLakh); };
+el('ctcRange').oninput = () => updateState({ ctcLakh: Number(el('ctcRange').value) });
+
+el('rentInput').oninput = () => {
+  const v = Number(el('rentInput').value);
+  if (Number.isFinite(v) && v >= 0) updateState({ monthlyRent: v });
+};
+el('rentInput').onblur = () => { el('rentInput').value = String(state.monthlyRent); };
+
+el('extra80cInput').oninput = () => {
+  const v = Number(el('extra80cInput').value);
+  if (Number.isFinite(v) && v >= 0) updateState({ extra80c: v });
+};
+el('extra80cInput').onblur = () => { el('extra80cInput').value = String(state.extra80c); };
+
+async function copyTextWithFeedback(text, toastKey) {
+  const t = messages[currentLang()];
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t[toastKey]);
+    } else {
+      showToast(t.copyFallback);
+    }
+  } catch {
+    showToast(t.copyFallback);
+  }
+}
+
+el('shareBtn').onclick = async () => {
+  const t = messages[currentLang()];
+  const res = computeCtcBreakdown(state);
+  const text = buildSummaryText(res);
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title: t.appTitle, text });
+      showToast(t.shared);
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  await copyTextWithFeedback(text, 'copied');
+};
+
+el('copySummary').onclick = async () => {
+  const res = computeCtcBreakdown(state);
+  await copyTextWithFeedback(buildSummaryText(res), 'copied');
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_CONFIG);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'in-ctc-inhand-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
