@@ -44,3 +44,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs in-ctc-inhand
 ## 已知限制與下一步
 - 實得薪資為年度均攤試算（例如 2 月馬哈拉施特拉邦 PT ₹300 與年終調薪／變動獎金未拆單月）；Surcharge 邊際減免採標準近似模型。
 - 轉正移除 `Beta` 前須補足 5 角色黑盒假人驗貨（Persona QA）與評估是否擴充全 18 語系 UI。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T02:09:33.348Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/in-ctc-inhand（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/in-ctc-inhand/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs in-ctc-inhand --sync --queue` 投遞至 `webApps` 待合批收錄。
