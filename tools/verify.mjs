@@ -83,6 +83,125 @@ test('Indian CTC breakdown & FY 2025-26 tax engine accuracy', () => {
   assert.equal(calc.formatINR(1200000), '₹12,00,000');
   assert.equal(calc.formatINR(12345678), '₹1,23,45,678');
   assert.equal(calc.formatINR(950), '₹950');
+
+  // 6. High-income surcharge marginal relief exactness (fixes legacy approximation bug)
+  const r51 = calc.computeCtcBreakdown({ ctcLakh: 51, regime: 'new', epfMode: 'none', gratuityInCtc: false, ptMode: 'none' });
+  assert.equal(r51.tax.taxableIncome, 5025000);
+  assert.equal(r51.tax.baseTax, 1087500);
+  assert.equal(r51.tax.surcharge, 17500);
+  assert.equal(r51.tax.cess, 44200);
+  assert.equal(r51.annual.tds, 1149200);
+  const direct51 = calc.computeIncomeTaxForRegime({
+    grossAnnual: 5100000, basicAnnual: 2040000, hraAnnual: 1020000,
+    employeeEpfAnnual: 0, ptAnnual: 0, regime: 'new', metro: true, monthlyRent: 0, extra80c: 0
+  });
+  assert.equal(direct51.annualTax, r51.annual.tds);
+  assert.equal(direct51.surcharge, r51.tax.surcharge);
+
+  // 7. Old Regime exact tie at 26L & Old Regime beating New at 30L
+  const r26Old = calc.computeCtcBreakdown({
+    ctcLakh: 26, regime: 'old', epfMode: 'none', basicPct: 50, metro: true,
+    gratuityInCtc: false, ptMode: 'none', monthlyRent: 65000, extra80c: 150000
+  });
+  assert.equal(r26Old.annual.tds, 351000);
+  assert.equal(r26Old.monthlyDiffVsAlt, 0);
+  const r30Old = calc.computeCtcBreakdown({
+    ctcLakh: 30, regime: 'old', epfMode: 'none', basicPct: 50, metro: true,
+    gratuityInCtc: false, ptMode: 'none', monthlyRent: 75000, extra80c: 150000
+  });
+  assert.equal(r30Old.annual.tds, 444600);
+  assert.ok(r30Old.monthlyDiffVsAlt > 0);
+});
+
+test('LAW_META parity with compiled descriptor, reviewDue banner trigger, and oracle lock', () => {
+  const desc = JSON.parse(read('tools/calculator-kit/descriptor.json'));
+  const oracles = JSON.parse(read('tools/oracles/index.json'));
+  for (const k of ['region', 'taxYear', 'effectiveFrom', 'effectiveTo', 'reviewDue', 'authority', 'officialUrl', 'timeZone']) {
+    assert.equal(calc.LAW_META[k], desc.LAW_META[k], `LAW_META.${k} mismatch`);
+  }
+  assert.equal(calc.getLawReviewNotice(new Date('2027-03-31T12:00:00Z')).due, false);
+  assert.equal(calc.getLawReviewNotice(new Date('2027-04-01T12:00:00Z')).due, false);
+  assert.equal(calc.getLawReviewNotice(new Date('2027-04-02T12:00:00Z')).due, true);
+  assert.ok(oracles.cases.length >= 14);
+  for (const oc of oracles.cases) {
+    const res = calc.computeCtcBreakdown({
+      ctcLakh: Number(oc.input.ctcLakh),
+      regime: oc.input.regime,
+      epfMode: oc.input.epfMode,
+      basicPct: Number(oc.input.basicPct),
+      metro: oc.input.metro,
+      gratuityInCtc: oc.input.gratuityInCtc,
+      ptMode: oc.input.ptMode,
+      monthlyRent: Number(oc.input.monthlyRent),
+      extra80c: Number(oc.input.extra80c)
+    });
+    const map = {
+      annualCtc: res.annual.ctc,
+      basicAnnual: res.annual.basic,
+      hraAnnual: res.annual.hra,
+      specialAnnual: res.annual.special,
+      grossAnnual: res.annual.gross,
+      employerEpfAnnual: res.annual.employerEpf,
+      gratuityAnnual: res.annual.gratuity,
+      employeeEpfAnnual: res.annual.employeeEpf,
+      ptAnnual: res.annual.pt,
+      annualTax: res.annual.tds,
+      annualInHand: res.annual.inHand,
+      monthlyInHand: res.monthly.inHand,
+      monthlyDiffVsAlt: res.monthlyDiffVsAlt,
+      standardDeduction: res.tax.standardDeduction,
+      hraExemption: res.tax.hraExemption,
+      sec80c: res.tax.sec80c,
+      taxableIncome: res.tax.taxableIncome,
+      baseTax: res.tax.baseTax,
+      rebate87A: res.tax.rebate87A,
+      marginalRelief: res.tax.marginalRelief,
+      surcharge: res.tax.surcharge,
+      cess: res.tax.cess
+    };
+    for (const [k, v] of Object.entries(oc.expected)) {
+      if (Object.hasOwn(map, k)) {
+        assert.equal(String(map[k]), String(v), `${oc.id}.${k}`);
+      }
+    }
+  }
+});
+
+test('syncAmountRange keeps exact step anchor at high CTC (IN-CTC-INHAND-P1-001)', () => {
+  const code = read('app.js').match(/function syncAmountRange[\s\S]*?\n\}/)[0];
+  const syncAmountRange = runInNewContext(code + '; syncAmountRange;');
+  const range = { min: '3', max: '60', step: '0.5', value: '12' };
+  syncAmountRange(range, 100, 3, 60, 0.5);
+  assert.equal(range.value, '100');
+  assert.equal(Number(range.max), 100);
+  syncAmountRange(range, 99.5, 3, 60, 0.5);
+  assert.equal(range.value, '99.5');
+  syncAmountRange(range, 100, 3, 60, 0.5);
+  assert.equal(range.value, '100');
+  syncAmountRange(range, 1, 3, 60, 0.5);
+  assert.equal(range.value, '1');
+});
+
+test('state.v1 storage migration and corrupt JSON fallback preserve all 9 fields', () => {
+  const sample = {
+    schemaVersion: 1,
+    ctcLakh: 28.5,
+    regime: 'old',
+    epfMode: 'full',
+    basicPct: 50,
+    metro: false,
+    gratuityInCtc: false,
+    ptMode: 'mh',
+    monthlyRent: 45000,
+    extra80c: 120000
+  };
+  assert.deepEqual(calc.normalizeConfig(sample), sample);
+  const res = calc.computeCtcBreakdown(sample);
+  assert.equal(res.annual.ctc, 2850000);
+  assert.equal(res.annual.pt, 2500);
+  assert.equal(res.config.metro, false);
+  assert.equal(calc.normalizeConfig({ ctcLakh: 'bad', ptMode: 'invalid' }).ctcLakh, 12);
+  assert.equal(calc.normalizeConfig({ ctcLakh: 'bad', ptMode: 'invalid' }).ptMode, 'standard');
 });
 
 test('one portable file with same version, dual links whitelist and full license', () => {

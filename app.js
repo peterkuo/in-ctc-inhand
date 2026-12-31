@@ -92,6 +92,17 @@ function translate() {
     const params = new URLSearchParams({ app: 'in-ctc-inhand', v: ver, lang: code });
     fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
   }
+  const banner = el('lawReviewBanner');
+  if (banner && typeof getLawReviewNotice === 'function') {
+    const notice = getLawReviewNotice(new Date());
+    if (notice && notice.due) {
+      banner.textContent = t.lawReviewWarning.replace('{date}', LAW_META.reviewDue);
+      banner.hidden = false;
+    } else {
+      banner.textContent = '';
+      banner.hidden = true;
+    }
+  }
   render();
 }
 
@@ -177,7 +188,7 @@ function render() {
   // Controls sync
   const ctcInput = el('ctcInput');
   if (document.activeElement !== ctcInput) ctcInput.value = String(state.ctcLakh);
-  el('ctcRange').value = String(Math.min(60, Math.max(3, state.ctcLakh)));
+  syncAmountRange(el('ctcRange'), state.ctcLakh, 3, 60, 0.5);
   el('ctcEquiv').textContent = t.ctcAnnualEquiv.replace('{inr}', formatINR(res.annual.ctc));
 
   const oldBox = el('oldRegimeBox');
@@ -277,7 +288,14 @@ el('ctcInput').oninput = () => {
   const v = Number(el('ctcInput').value);
   if (Number.isFinite(v) && v >= 1) updateState({ ctcLakh: v });
 };
-el('ctcInput').onblur = () => { el('ctcInput').value = String(state.ctcLakh); };
+el('ctcInput').onblur = () => {
+  const raw = el('ctcInput').value.trim();
+  const v = Number(raw);
+  if (raw === '' || !Number.isFinite(v) || v < 1 || v > 500) {
+    showToast(messages[currentLang()].ctcRangeClamped, { durationMs: 2600 });
+  }
+  el('ctcInput').value = String(state.ctcLakh);
+};
 el('ctcRange').oninput = () => updateState({ ctcLakh: Number(el('ctcRange').value) });
 
 el('rentInput').oninput = () => {
@@ -295,8 +313,8 @@ el('extra80cInput').onblur = () => { el('extra80cInput').value = String(state.ex
 async function copyTextWithFeedback(text, toastKey) {
   const t = messages[currentLang()];
   try {
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      await navigator.clipboard.writeText(text);
+    if ((navigator.clipboard?.writeText || typeof document.execCommand === 'function')) {
+      await copyWithSelection(text);
       showToast(t[toastKey]);
     } else {
       showToast(t.copyFallback);
@@ -368,3 +386,40 @@ window.addEventListener('unhandledrejection', () => {
 });
 
 translate();
+
+// Anchor the original step at the accepted amount. Keep the window while
+// dragging so the opposite arrow can return to the starting amount.
+function syncAmountRange(range, value, low, high, step) {
+  const ticks = n => Math.floor(n / step + 1e-8);
+  const offset = (value - Number(range.min)) / step;
+  if (Number(range.step) !== step || value < Number(range.min) ||
+      value > Number(range.max) || Math.abs(offset - Math.round(offset)) > 1e-8) {
+    range.step = String(step);
+    range.min = String(+(value - Math.max(0, ticks(value - low)) * step).toFixed(8));
+    range.max = String(+(value + Math.max(0, ticks(high - value)) * step).toFixed(8));
+  }
+  range.value = String(value);
+}
+
+async function copyWithSelection(text) {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+  } catch { /* Try the selected text below. */ }
+  const field = document.createElement('textarea');
+  const focus = document.activeElement;
+  field.value = text;
+  field.readOnly = true;
+  field.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+  try {
+    (document.querySelector('dialog:modal') || document.body).append(field);
+    field.focus({ preventScroll: true });
+    field.select();
+    if (!document.execCommand('copy')) throw new Error('Copy unavailable');
+  } finally {
+    field.remove();
+    focus?.focus({ preventScroll: true });
+  }
+}

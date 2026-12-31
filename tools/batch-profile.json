@@ -1,0 +1,59 @@
+{
+  "version": "1.0.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "IN-CTC-AMOUNT-001: Whole non-negative INR rent/80C up to 500,000 with Western grouping rejection of malformed decimals/signs",
+      "regional": true
+    },
+    "ctcLakhField": {
+      "kind": "field",
+      "basis": "IN-CTC-FIELD-CTC-001: Invalid annual CTC retracts annualCtc cleanly and recovers on valid decimal Lakh input",
+      "regional": true
+    },
+    "monthlyRentField": {
+      "kind": "field",
+      "basis": "IN-CTC-FIELD-RENT-001: Invalid monthly rent retracts Old Regime annualTax cleanly",
+      "regional": true
+    },
+    "sec87aRebateBoundary": {
+      "kind": "boundary",
+      "basis": "IN-CTC-BOUNDARY-87A: Finance Act 2025 zero-tax up to INR 12L taxable (12.75L gross) and marginal relief above 12L",
+      "regional": true
+    },
+    "newSlabBoundary": {
+      "kind": "boundary",
+      "basis": "IN-CTC-BOUNDARY-SLABS: Sec 115BAC slabs at 16L, 24L, and 30L taxable income",
+      "regional": true
+    },
+    "surcharge50LBoundary": {
+      "kind": "boundary",
+      "basis": "IN-CTC-BOUNDARY-SUR50L: Exact statutory surcharge marginal relief at INR 50L taxable threshold",
+      "regional": true
+    },
+    "newVsOldRegime": {
+      "kind": "comparison",
+      "basis": "IN-CTC-COMPARE-REGIME: New vs Old regime annual tax crossover (New wins, exact tie at 26L, Old wins at 30L)",
+      "regional": true
+    }
+  }
+}

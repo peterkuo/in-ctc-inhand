@@ -1,9 +1,31 @@
 'use strict';
 
-// Indian CTC to In-Hand Salary Engine — FY 2025–26 (AY 2026–27)
-// Pure client-side statutory model: Basic, HRA, Special Allowance,
-// Employee/Employer EPF (12% / ₹1,800 cap), Gratuity (4.81%),
-// Professional Tax, and Income Tax + 4% Cess (New & Old Regimes).
+// Indian CTC to In-Hand Salary Engine — FY 2025-26 / 2026-27 (AY 2026-27 / 2027-28)
+// Powered by self-contained calculator-kit deterministic BigInt DAG runtime (`calc-kit.js` + `calc-descriptor.js`).
+
+const _calcNodeReq = (typeof module !== 'undefined' && typeof require === 'function') ? require : null;
+const _kit = (typeof globalThis !== 'undefined' && globalThis.CalculatorKit)
+  ? globalThis.CalculatorKit
+  : _calcNodeReq('./calc-kit.js');
+const _descriptor = (typeof globalThis !== 'undefined' && globalThis.CalculatorDescriptor)
+  ? globalThis.CalculatorDescriptor
+  : _calcNodeReq('./calc-descriptor.js');
+
+const LAW_META = Object.freeze({
+  region: 'IN',
+  jurisdiction: 'IN-National',
+  taxYear: 'FY 2025-26 / 2026-27 (AY 2026-27 / 2027-28)',
+  effectiveFrom: '2025-04-01',
+  effectiveTo: '2027-03-31',
+  reviewDue: '2027-04-01',
+  authority: 'Income Tax Department of India (CBDT) / Ministry of Finance',
+  officialUrl: 'https://www.incometaxindia.gov.in/',
+  checkedAt: '2026-12-31',
+  timeZone: 'Asia/Kolkata'
+});
+
+const _engine = _kit.createCalculatorEngine(_descriptor);
+const _params = _descriptor.params['in2025'];
 
 const DEFAULT_CONFIG = Object.freeze({
   schemaVersion: 1,
@@ -17,8 +39,6 @@ const DEFAULT_CONFIG = Object.freeze({
   monthlyRent: 0,       // Old Regime HRA exemption input (INR/mo)
   extra80c: 0           // Old Regime additional 80C/deductions (INR/yr)
 });
-
-const GRATUITY_RATE = 15 / (26 * 12); // ~4.8077% of Basic per Payment of Gratuity Act
 
 function clamp(n, min, max) {
   return Math.min(max, Math.max(min, n));
@@ -51,6 +71,14 @@ function normalizeConfig(raw = {}) {
   };
 }
 
+function getLawReviewNotice(now = new Date()) {
+  if (_kit && typeof _kit.checkLawReviewDue === 'function') {
+    return _kit.checkLawReviewDue(LAW_META, now);
+  }
+  const today = new Date(now).toISOString().slice(0, 10);
+  return { due: today > LAW_META.reviewDue, localDate: today };
+}
+
 function formatINR(amount, withSign = false) {
   const rounded = Math.round(Number(amount) || 0);
   const abs = Math.abs(rounded);
@@ -67,250 +95,236 @@ function formatINR(amount, withSign = false) {
   return prefix + '₹' + grouped;
 }
 
-function computeSlabTax(income, slabs) {
-  let tax = 0;
-  let prev = 0;
-  for (const [limit, rate] of slabs) {
-    if (income <= prev) break;
-    const band = Math.min(income, limit) - prev;
-    tax += band * rate;
-    prev = limit;
+function _computeSlabTax100(incomeBig, slabs) {
+  let total100 = 0n;
+  let prev = 0n;
+  for (const s of slabs) {
+    if (incomeBig <= prev) break;
+    const top = s.upTo === null ? incomeBig : (incomeBig < BigInt(s.upTo) ? incomeBig : BigInt(s.upTo));
+    const slice = top - prev;
+    total100 += slice * BigInt(s.rateNum);
+    prev = s.upTo === null ? incomeBig : BigInt(s.upTo);
   }
-  return tax;
+  return total100;
 }
 
-function applySurcharge(tax, taxableIncome, brackets) {
-  let rate = 0;
-  let threshold = 0;
-  let prevRate = 0;
-  for (const [limit, r] of brackets) {
-    if (taxableIncome > limit) {
+function _applyExactSurcharge10000(baseTax100, taxableBig, thresholds) {
+  let ratePct = 0n;
+  let threshold = 0n;
+  let prevTotal10000 = 0n;
+  for (const [limit, rPct, taxPlusSurAtLimit10000] of thresholds) {
+    if (taxableBig > limit) {
       threshold = limit;
-      prevRate = rate;
-      rate = r;
+      ratePct = rPct;
+      prevTotal10000 = taxPlusSurAtLimit10000;
     }
   }
-  if (rate === 0) return 0;
-  const rawSurcharge = tax * rate;
-  // Marginal relief at surcharge threshold: total tax+surcharge cannot exceed
-  // tax+surcharge at threshold + excess income over threshold.
-  const taxAtThreshold = tax; // Approximation for continuous slab rate above 50L
-  const excessIncome = taxableIncome - threshold;
-  const prevTotal = taxAtThreshold * (1 + prevRate);
-  const rawTotal = tax + rawSurcharge;
-  if (rawTotal > prevTotal + excessIncome) {
-    return Math.max(0, (prevTotal + excessIncome) - tax);
-  }
-  return rawSurcharge;
+  if (ratePct === 0n) return 0n;
+  const baseTax10000 = baseTax100 * 100n;
+  const rawTotal10000 = baseTax100 * (100n + ratePct);
+  const cap10000 = prevTotal10000 + (taxableBig - threshold) * 10000n;
+  const cappedTotal10000 = rawTotal10000 < cap10000 ? rawTotal10000 : cap10000;
+  return cappedTotal10000 > baseTax10000 ? cappedTotal10000 - baseTax10000 : 0n;
 }
 
-function computeIncomeTaxForRegime(params) {
-  const { grossAnnual, basicAnnual, hraAnnual, employeeEpfAnnual, ptAnnual, regime, metro, monthlyRent, extra80c } = params;
+// Standalone exact BigInt tax helper matching the compiled calculator-kit DAG rules 100%
+function computeIncomeTaxForRegime(params = {}) {
+  const toInt = v => BigInt(Math.max(0, Math.round(Number(v) || 0)));
+  const grossAnnual = toInt(params.grossAnnual);
+  const basicAnnual = toInt(params.basicAnnual);
+  const hraAnnual = toInt(params.hraAnnual);
+  const employeeEpfAnnual = toInt(params.employeeEpfAnnual);
+  const ptAnnual = toInt(params.ptAnnual);
+  const metro = Boolean(params.metro);
+  const monthlyRent = toInt(params.monthlyRent);
+  const extra80c = toInt(params.extra80c);
+  const regime = params.regime === 'old' ? 'old' : 'new';
+  const roundDiv = _kit.divRoundBigInt;
 
   if (regime === 'new') {
-    const standardDeduction = Math.min(grossAnnual, 75000);
-    const taxableIncome = Math.max(0, grossAnnual - standardDeduction);
-    const slabs = [
-      [400000, 0],
-      [800000, 0.05],
-      [1200000, 0.10],
-      [1600000, 0.15],
-      [2000000, 0.20],
-      [2400000, 0.25],
-      [Infinity, 0.30]
-    ];
-    let baseTax = computeSlabTax(taxableIncome, slabs);
-    let rebate87A = 0;
-    let marginalRelief = 0;
-    if (taxableIncome <= 1200000) {
-      rebate87A = baseTax;
-      baseTax = 0;
+    const stdDedCap = BigInt(_params.newStdDeduction);
+    const standardDeduction = grossAnnual < stdDedCap ? grossAnnual : stdDedCap;
+    const taxableIncome = grossAnnual - standardDeduction;
+    const slab100 = _computeSlabTax100(taxableIncome, _params.newSlabs);
+    const rebateLimit = BigInt(_params.newRebateLimit);
+    let baseTax100 = slab100;
+    let rebate87A100 = 0n;
+    let marginalRelief100 = 0n;
+    if (taxableIncome <= rebateLimit) {
+      rebate87A100 = slab100;
+      baseTax100 = 0n;
     } else {
-      const excess = taxableIncome - 1200000;
-      if (baseTax > excess) {
-        marginalRelief = baseTax - excess;
-        baseTax = excess;
+      const excess100 = (taxableIncome - rebateLimit) * 100n;
+      if (slab100 > excess100) {
+        marginalRelief100 = slab100 - excess100;
+        baseTax100 = excess100;
       }
     }
-    const surcharge = applySurcharge(baseTax, taxableIncome, [
-      [5000000, 0.10],
-      [10000000, 0.15],
-      [20000000, 0.25]
+    const surcharge10000 = _applyExactSurcharge10000(baseTax100, taxableIncome, [
+      [5000000n, 10n, BigInt(_params.newTaxPlusSurAt50L10000)],
+      [10000000n, 15n, BigInt(_params.newTaxPlusSurAt1Cr10000)],
+      [20000000n, 25n, BigInt(_params.newTaxPlusSurAt2Cr10000)]
     ]);
-    const cess = (baseTax + surcharge) * 0.04;
-    const annualTax = Math.round(baseTax + surcharge + cess);
+    const preCess10000 = baseTax100 * 100n + surcharge10000;
+    const cess1M = preCess10000 * 4n;
+    const annualTax = Number(roundDiv(preCess10000 * 104n, 1000000n, 'HALF_UP'));
     return {
       regime: 'new',
-      standardDeduction,
+      standardDeduction: Number(standardDeduction),
       hraExemption: 0,
       sec80c: 0,
       ptDeduction: 0,
-      taxableIncome,
-      baseTax: Math.round(baseTax),
-      rebate87A: Math.round(rebate87A),
-      marginalRelief: Math.round(marginalRelief),
-      surcharge: Math.round(surcharge),
-      cess: Math.round(cess),
+      taxableIncome: Number(taxableIncome),
+      baseTax: Number(roundDiv(baseTax100, 100n, 'HALF_UP')),
+      rebate87A: Number(roundDiv(rebate87A100, 100n, 'HALF_UP')),
+      marginalRelief: Number(roundDiv(marginalRelief100, 100n, 'HALF_UP')),
+      surcharge: Number(roundDiv(surcharge10000, 10000n, 'HALF_UP')),
+      cess: Number(roundDiv(cess1M, 1000000n, 'HALF_UP')),
       annualTax
     };
   }
 
-  // Old Tax Regime
-  const standardDeduction = Math.min(grossAnnual, 50000);
-  const annualRent = Math.max(0, monthlyRent * 12);
-  const hraExemption = annualRent > 0
-    ? Math.round(Math.max(0, Math.min(
-      hraAnnual,
-      basicAnnual * (metro ? 0.50 : 0.40),
-      annualRent - 0.10 * basicAnnual
-    )))
-    : 0;
-  const sec80c = Math.min(150000, employeeEpfAnnual + Math.max(0, extra80c));
-  const ptDeduction = ptAnnual;
-  const taxableIncome = Math.max(0, grossAnnual - standardDeduction - ptDeduction - hraExemption - sec80c);
-  const slabs = [
-    [250000, 0],
-    [500000, 0.05],
-    [1000000, 0.20],
-    [Infinity, 0.30]
-  ];
-  let baseTax = computeSlabTax(taxableIncome, slabs);
-  let rebate87A = 0;
-  if (taxableIncome <= 500000) {
-    rebate87A = Math.min(12500, baseTax);
-    baseTax = Math.max(0, baseTax - rebate87A);
+  const stdDedCap = BigInt(_params.oldStdDeduction);
+  const standardDeduction = grossAnnual < stdDedCap ? grossAnnual : stdDedCap;
+  const annualRent = monthlyRent * 12n;
+  const cityLimit = roundDiv(basicAnnual * (metro ? 50n : 40n), 100n, 'HALF_UP');
+  const tenPctBasic = roundDiv(basicAnnual * 10n, 100n, 'HALF_UP');
+  let hraExemption = 0n;
+  if (annualRent > 0n) {
+    let m = hraAnnual < cityLimit ? hraAnnual : cityLimit;
+    const rentLess = annualRent - tenPctBasic;
+    if (rentLess < m) m = rentLess;
+    hraExemption = m > 0n ? m : 0n;
   }
-  const surcharge = applySurcharge(baseTax, taxableIncome, [
-    [5000000, 0.10],
-    [10000000, 0.15],
-    [20000000, 0.25],
-    [50000000, 0.37]
+  const raw80c = employeeEpfAnnual + extra80c;
+  const cap80c = BigInt(_params.old80cCap);
+  const sec80c = raw80c < cap80c ? raw80c : cap80c;
+  const totalDed = standardDeduction + ptAnnual + hraExemption + sec80c;
+  const taxableIncome = grossAnnual > totalDed ? grossAnnual - totalDed : 0n;
+  const slab100 = _computeSlabTax100(taxableIncome, _params.oldSlabs);
+  let rebate87A100 = 0n;
+  if (taxableIncome <= BigInt(_params.oldRebateLimit)) {
+    const rMax = BigInt(_params.oldRebateMax100);
+    rebate87A100 = slab100 < rMax ? slab100 : rMax;
+  }
+  const baseTax100 = slab100 - rebate87A100;
+  const surcharge10000 = _applyExactSurcharge10000(baseTax100, taxableIncome, [
+    [5000000n, 10n, BigInt(_params.oldTaxPlusSurAt50L10000)],
+    [10000000n, 15n, BigInt(_params.oldTaxPlusSurAt1Cr10000)],
+    [20000000n, 25n, BigInt(_params.oldTaxPlusSurAt2Cr10000)],
+    [50000000n, 37n, BigInt(_params.oldTaxPlusSurAt5Cr10000)]
   ]);
-  const cess = (baseTax + surcharge) * 0.04;
-  const annualTax = Math.round(baseTax + surcharge + cess);
+  const preCess10000 = baseTax100 * 100n + surcharge10000;
+  const cess1M = preCess10000 * 4n;
+  const annualTax = Number(roundDiv(preCess10000 * 104n, 1000000n, 'HALF_UP'));
   return {
     regime: 'old',
-    standardDeduction,
-    hraExemption,
-    sec80c,
-    ptDeduction,
-    taxableIncome,
-    baseTax: Math.round(baseTax),
-    rebate87A: Math.round(rebate87A),
+    standardDeduction: Number(standardDeduction),
+    hraExemption: Number(hraExemption),
+    sec80c: Number(sec80c),
+    ptDeduction: Number(ptAnnual),
+    taxableIncome: Number(taxableIncome),
+    baseTax: Number(roundDiv(baseTax100, 100n, 'HALF_UP')),
+    rebate87A: Number(roundDiv(rebate87A100, 100n, 'HALF_UP')),
     marginalRelief: 0,
-    surcharge: Math.round(surcharge),
-    cess: Math.round(cess),
+    surcharge: Number(roundDiv(surcharge10000, 10000n, 'HALF_UP')),
+    cess: Number(roundDiv(cess1M, 1000000n, 'HALF_UP')),
     annualTax
   };
 }
 
-function computeCtcBreakdown(rawConfig) {
+function computeCtcBreakdown(rawConfig, options = {}) {
   const cfg = normalizeConfig(rawConfig);
-  const annualCtc = Math.round(cfg.ctcLakh * 100000);
-  const basicAnnual = Math.round(annualCtc * (cfg.basicPct / 100));
-  const hraAnnual = Math.round(basicAnnual * (cfg.metro ? 0.50 : 0.40));
+  const evalDate = options.evaluationDate || LAW_META.effectiveFrom;
+  const res = _engine.evaluate({
+    ctcLakh: String(cfg.ctcLakh),
+    regime: cfg.regime,
+    epfMode: cfg.epfMode,
+    basicPct: String(cfg.basicPct),
+    metro: cfg.metro,
+    gratuityInCtc: cfg.gratuityInCtc,
+    ptMode: cfg.ptMode,
+    monthlyRent: String(cfg.monthlyRent),
+    extra80c: String(cfg.extra80c)
+  }, { evaluationDate: evalDate });
 
-  const epfWageCapAnnual = 180000; // ₹15,000/month statutory ceiling
-  const epfBaseAnnual = cfg.epfMode === 'none'
-    ? 0
-    : (cfg.epfMode === 'cap' ? Math.min(basicAnnual, epfWageCapAnnual) : basicAnnual);
-  const employerEpfAnnual = Math.round(epfBaseAnnual * 0.12);
-  const employeeEpfAnnual = employerEpfAnnual;
-  const gratuityAnnual = cfg.gratuityInCtc ? Math.round(basicAnnual * GRATUITY_RATE) : 0;
-
-  const grossAnnual = Math.max(0, annualCtc - employerEpfAnnual - gratuityAnnual);
-  const specialAnnual = Math.max(0, grossAnnual - basicAnnual - hraAnnual);
-
-  const monthlyGrossApprox = grossAnnual / 12;
-  let ptAnnual = 0;
-  if (cfg.ptMode === 'standard') {
-    ptAnnual = monthlyGrossApprox >= 15000 ? 2400 : 0;
-  } else if (cfg.ptMode === 'mh') {
-    ptAnnual = monthlyGrossApprox > 10000 ? 2500 : 0;
+  if (!res.actionsAllowed || !res.snapshot) {
+    throw new Error(`CalculatorKit evaluation failed: ${res.status} ${res.errorField || ''} ${res.reason || ''}`);
   }
 
-  const taxActive = computeIncomeTaxForRegime({
-    grossAnnual,
-    basicAnnual,
-    hraAnnual,
-    employeeEpfAnnual,
-    ptAnnual,
-    regime: cfg.regime,
-    metro: cfg.metro,
-    monthlyRent: cfg.monthlyRent,
-    extra80c: cfg.extra80c
-  });
-
-  const altRegime = cfg.regime === 'new' ? 'old' : 'new';
-  const taxAlt = computeIncomeTaxForRegime({
-    grossAnnual,
-    basicAnnual,
-    hraAnnual,
-    employeeEpfAnnual,
-    ptAnnual,
-    regime: altRegime,
-    metro: cfg.metro,
-    monthlyRent: cfg.monthlyRent,
-    extra80c: cfg.extra80c
-  });
-
-  const annualInHand = Math.max(0, grossAnnual - employeeEpfAnnual - ptAnnual - taxActive.annualTax);
-  const altAnnualInHand = Math.max(0, grossAnnual - employeeEpfAnnual - ptAnnual - taxAlt.annualTax);
-
-  const perMonth = v => Math.round(v / 12);
+  const o = res.snapshot.outputs;
+  const n = k => Number(o[k]);
 
   const annual = {
-    ctc: annualCtc,
-    basic: basicAnnual,
-    hra: hraAnnual,
-    special: specialAnnual,
-    gross: grossAnnual,
-    employerEpf: employerEpfAnnual,
-    gratuity: gratuityAnnual,
-    employeeEpf: employeeEpfAnnual,
-    pt: ptAnnual,
-    tds: taxActive.annualTax,
-    inHand: annualInHand
+    ctc: n('annualCtc'),
+    basic: n('basicAnnual'),
+    hra: n('hraAnnual'),
+    special: n('specialAnnual'),
+    gross: n('grossAnnual'),
+    employerEpf: n('employerEpfAnnual'),
+    gratuity: n('gratuityAnnual'),
+    employeeEpf: n('employeeEpfAnnual'),
+    pt: n('ptAnnual'),
+    tds: n('annualTax'),
+    inHand: n('annualInHand')
   };
 
   const monthly = {
-    ctc: perMonth(annualCtc),
-    basic: perMonth(basicAnnual),
-    hra: perMonth(hraAnnual),
-    special: perMonth(specialAnnual),
-    gross: perMonth(grossAnnual),
-    employerEpf: perMonth(employerEpfAnnual),
-    gratuity: perMonth(gratuityAnnual),
-    employeeEpf: perMonth(employeeEpfAnnual),
-    pt: perMonth(ptAnnual),
-    tds: perMonth(taxActive.annualTax),
-    inHand: perMonth(annualInHand)
+    ctc: n('monthlyCtc'),
+    basic: n('monthlyBasic'),
+    hra: n('monthlyHra'),
+    special: n('monthlySpecial'),
+    gross: n('monthlyGross'),
+    employerEpf: n('monthlyEmployerEpf'),
+    gratuity: n('monthlyGratuity'),
+    employeeEpf: n('monthlyEmployeeEpf'),
+    pt: n('monthlyPt'),
+    tds: n('monthlyTds'),
+    inHand: n('monthlyInHand')
   };
 
-  const retiralsTotal = employerEpfAnnual + gratuityAnnual + employeeEpfAnnual;
-  const taxAndPtTotal = taxActive.annualTax + ptAnnual;
-  const shares = annualCtc > 0 ? {
-    inHandPct: Math.round((annualInHand / annualCtc) * 1000) / 10,
-    retiralsPct: Math.round((retiralsTotal / annualCtc) * 1000) / 10,
-    taxPtPct: Math.round((taxAndPtTotal / annualCtc) * 1000) / 10
-  } : { inHandPct: 0, retiralsPct: 0, taxPtPct: 0 };
+  const tax = {
+    regime: cfg.regime,
+    standardDeduction: n('standardDeduction'),
+    hraExemption: n('hraExemption'),
+    sec80c: n('sec80c'),
+    ptDeduction: n('ptDeduction'),
+    taxableIncome: n('taxableIncome'),
+    baseTax: n('baseTax'),
+    rebate87A: n('rebate87A'),
+    marginalRelief: n('marginalRelief'),
+    surcharge: n('surcharge'),
+    cess: n('cess'),
+    annualTax: n('annualTax')
+  };
+
+  const altRegime = cfg.regime === 'new' ? 'old' : 'new';
+  const shares = {
+    inHandPct: n('inHandPctTenths') / 10,
+    retiralsPct: n('retiralsPctTenths') / 10,
+    taxPtPct: n('taxPtPctTenths') / 10
+  };
 
   return {
     config: cfg,
     annual,
     monthly,
-    tax: taxActive,
+    tax,
     altRegime,
-    altMonthlyInHand: perMonth(altAnnualInHand),
-    monthlyDiffVsAlt: perMonth(annualInHand) - perMonth(altAnnualInHand),
-    shares
+    altMonthlyInHand: n('altMonthlyInHand'),
+    monthlyDiffVsAlt: n('monthlyDiffVsAlt'),
+    shares,
+    ruleSetId: res.ruleSetId,
+    engineVersion: _kit.ENGINE_VERSION
   };
 }
 
 if (typeof module !== 'undefined') {
   module.exports = {
+    LAW_META,
     DEFAULT_CONFIG,
     normalizeConfig,
+    getLawReviewNotice,
     formatINR,
     computeIncomeTaxForRegime,
     computeCtcBreakdown

@@ -1,0 +1,854 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "in-ctc-inhand",
+  "cases": [
+    {
+      "id": "IN-CTC-SPOT-1-1275K-ZERO-TAX",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "in-fy2025-27",
+      "evaluationDate": "2026-04-01",
+      "sourceRefs": [
+        "S1:incometaxindia.gov.in",
+        "S2:indiabudget.gov.in",
+        "LAW-SPEC.md#Case-1"
+      ],
+      "input": {
+        "regime": "new",
+        "epfMode": "none",
+        "basicPct": "40",
+        "metro": true,
+        "gratuityInCtc": false,
+        "ptMode": "none",
+        "monthlyRent": "0",
+        "extra80c": "0",
+        "ctcLakh": "12.75"
+      },
+      "expected": {
+        "annualCtc": "1275000",
+        "grossAnnual": "1275000",
+        "standardDeduction": "75000",
+        "taxableIncome": "1200000",
+        "rebate87A": "60000",
+        "baseTax": "0",
+        "cess": "0",
+        "annualTax": "0",
+        "annualInHand": "1275000"
+      },
+      "derivation": [
+        "Gross annual salary = INR 12,75,000 (EPF none, Gratuity excluded, PT none)",
+        "Standard deduction = INR 75,000 -> taxable income = INR 12,00,000",
+        "Slab tax = 4L*5% (20,000) + 4L*10% (40,000) = INR 60,000",
+        "Sec 87A full rebate at taxable <= 12L -> rebate INR 60,000, tax INR 0, cess INR 0"
+      ]
+    },
+    {
+      "id": "IN-CTC-SPOT-2-1295K-MARGINAL-RELIEF",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "in-fy2025-27",
+      "evaluationDate": "2026-04-01",
+      "sourceRefs": [
+        "S1:incometaxindia.gov.in",
+        "S2:indiabudget.gov.in",
+        "LAW-SPEC.md#Case-2"
+      ],
+      "input": {
+        "regime": "new",
+        "epfMode": "none",
+        "basicPct": "40",
+        "metro": true,
+        "gratuityInCtc": false,
+        "ptMode": "none",
+        "monthlyRent": "0",
+        "extra80c": "0",
+        "ctcLakh": "12.95"
+      },
+      "expected": {
+        "taxableIncome": "1220000",
+        "baseTax": "20000",
+        "marginalRelief": "43000",
+        "cess": "800",
+        "annualTax": "20800"
+      },
+      "derivation": [
+        "Gross = 12,95,000 - 75,000 std ded = taxable 12,20,000",
+        "Raw slab tax = 20,000 + 40,000 + 20,000*15% = 63,000",
+        "Marginal relief caps tax to excess over 12L = 20,000 (relief = 43,000)",
+        "Health & Education Cess 4% = 800 -> total tax = INR 20,800"
+      ]
+    },
+    {
+      "id": "IN-CTC-SPOT-3-1675K-SLAB-124800",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "in-fy2025-27",
+      "evaluationDate": "2026-04-01",
+      "sourceRefs": [
+        "S1:incometaxindia.gov.in",
+        "LAW-SPEC.md#Case-3"
+      ],
+      "input": {
+        "regime": "new",
+        "epfMode": "none",
+        "basicPct": "40",
+        "metro": true,
+        "gratuityInCtc": false,
+        "ptMode": "none",
+        "monthlyRent": "0",
+        "extra80c": "0",
+        "ctcLakh": "16.75"
+      },
+      "expected": {
+        "taxableIncome": "1600000",
+        "baseTax": "120000",
+        "marginalRelief": "0",
+        "cess": "4800",
+        "annualTax": "124800"
+      },
+      "derivation": [
+        "Taxable = 16,75,000 - 75,000 = 16,00,000",
+        "Slab tax = 20,000 (4-8L) + 40,000 (8-12L) + 60,000 (12-16L) = 1,20,000",
+        "Excess over 12L = 4,00,000 > 1,20,000 -> no marginal relief",
+        "Total with 4% cess = 1,20,000 * 1.04 = INR 1,24,800"
+      ]
+    },
+    {
+      "id": "IN-CTC-SPOT-4-2475K-SLAB-312000",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "in-fy2025-27",
+      "evaluationDate": "2026-04-01",
+      "sourceRefs": [
+        "S1:incometaxindia.gov.in",
+        "LAW-SPEC.md#Case-4"
+      ],
+      "input": {
+        "regime": "new",
+        "epfMode": "none",
+        "basicPct": "40",
+        "metro": true,
+        "gratuityInCtc": false,
+        "ptMode": "none",
+        "monthlyRent": "0",
+        "extra80c": "0",
+        "ctcLakh": "24.75"
+      },
+      "expected": {
+        "taxableIncome": "2400000",
+        "baseTax": "300000",
+        "cess": "12000",
+        "annualTax": "312000"
+      },
+      "derivation": [
+        "Taxable = 24,75,000 - 75,000 = 24,00,000",
+        "Slab tax = 20k + 40k + 60k + 80k + 100k = 3,00,000",
+        "Total with 4% cess = 3,00,000 * 1.04 = INR 3,12,000"
+      ]
+    },
+    {
+      "id": "IN-CTC-SPOT-5-3075K-SLAB-499200",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "in-fy2025-27",
+      "evaluationDate": "2026-04-01",
+      "sourceRefs": [
+        "S1:incometaxindia.gov.in",
+        "LAW-SPEC.md#Case-5"
+      ],
+      "input": {
+        "regime": "new",
+        "epfMode": "none",
+        "basicPct": "40",
+        "metro": true,
+        "gratuityInCtc": false,
+        "ptMode": "none",
+        "monthlyRent": "0",
+        "extra80c": "0",
+        "ctcLakh": "30.75"
+      },
+      "expected": {
+        "taxableIncome": "3000000",
+        "baseTax": "480000",
+        "cess": "19200",
+        "annualTax": "499200"
+      },
+      "derivation": [
+        "Taxable = 30,75,000 - 75,000 = 30,00,000",
+        "Slab tax = 3,00,000 + (30L - 24L)*30% = 3,00,000 + 1,80,000 = 4,80,000",
+        "Total with 4% cess = 4,80,000 * 1.04 = INR 4,99,200"
+      ]
+    },
+    {
+      "id": "IN-CTC-DEFAULT-12L-NEW",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "in-fy2025-27",
+      "evaluationDate": "2026-04-01",
+      "sourceRefs": [
+        "in-ctc-inhand/tools/verify.mjs"
+      ],
+      "input": {
+        "ctcLakh": "12",
+        "regime": "new",
+        "epfMode": "cap",
+        "basicPct": "40",
+        "metro": true,
+        "gratuityInCtc": true,
+        "ptMode": "standard",
+        "monthlyRent": "0",
+        "extra80c": "0"
+      },
+      "expected": {
+        "annualCtc": "1200000",
+        "basicAnnual": "480000",
+        "hraAnnual": "240000",
+        "employerEpfAnnual": "21600",
+        "employeeEpfAnnual": "21600",
+        "gratuityAnnual": "23077",
+        "grossAnnual": "1155323",
+        "specialAnnual": "435323",
+        "ptAnnual": "2400",
+        "annualTax": "0",
+        "annualInHand": "1131323",
+        "monthlyInHand": "94277"
+      },
+      "derivation": [
+        "CTC = 12,00,000; Basic 40% = 4,80,000; HRA 50% of Basic = 2,40,000",
+        "EPF capped at 1,80,000*12% = 21,600 (ER & EE each)",
+        "Gratuity = round_half_up(4,80,000 * 15 / 312) = 23,077",
+        "Gross = 12,00,000 - 21,600 - 23,077 = 11,55,323; Special = 4,35,323",
+        "PT = 2,400; Taxable = 10,80,323 <= 12L -> TDS 0; In-Hand = 11,55,323 - 21,600 - 2,400 = 11,31,323 (94,277/mo)"
+      ]
+    },
+    {
+      "id": "IN-CTC-OLD-26L-EXACT-TIE",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "in-fy2025-27",
+      "evaluationDate": "2026-04-01",
+      "sourceRefs": [
+        "S1:incometaxindia.gov.in"
+      ],
+      "input": {
+        "ctcLakh": "26",
+        "regime": "old",
+        "epfMode": "none",
+        "basicPct": "50",
+        "metro": true,
+        "gratuityInCtc": false,
+        "ptMode": "none",
+        "monthlyRent": "65000",
+        "extra80c": "150000"
+      },
+      "expected": {
+        "hraExemption": "650000",
+        "sec80c": "150000",
+        "taxableIncome": "1750000",
+        "oldAnnualTax": "351000",
+        "newAnnualTax": "351000",
+        "monthlyDiffVsAlt": "0"
+      },
+      "derivation": [
+        "Basic 50% = 13L; Metro HRA = 6.5L; Annual rent = 7.8L -> 7.8L - 1.3L = 6.5L capped at 6.5L",
+        "Old taxable = 26L - 50k - 6.5L - 1.5L = 17.5L -> base 1,12,500 + 7.5L*30% = 3,37,500; +4% = 3,51,000",
+        "New taxable = 26L - 75k = 25.25L -> base 3,00,000 + 1.25L*30% = 3,37,500; +4% = 3,51,000 (exact tie)"
+      ]
+    },
+    {
+      "id": "IN-CTC-OLD-30L-BEATS-NEW",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "in-fy2025-27",
+      "evaluationDate": "2026-04-01",
+      "sourceRefs": [
+        "S1:incometaxindia.gov.in"
+      ],
+      "input": {
+        "ctcLakh": "30",
+        "regime": "old",
+        "epfMode": "none",
+        "basicPct": "50",
+        "metro": true,
+        "gratuityInCtc": false,
+        "ptMode": "none",
+        "monthlyRent": "75000",
+        "extra80c": "150000"
+      },
+      "expected": {
+        "oldAnnualTax": "444600",
+        "newAnnualTax": "475800",
+        "annualTax": "444600"
+      },
+      "derivation": [
+        "Basic = 15L, Metro HRA = 7.5L, Rent 9L - 1.5L = 7.5L -> Old ded = 50k + 7.5L + 1.5L = 9.5L",
+        "Old taxable = 20.5L -> base 1,12,500 + 10.5L*30% = 4,27,500 -> +4% = 4,44,600",
+        "New taxable = 29.25L -> base 3,00,000 + 5.25L*30% = 4,57,500 -> +4% = 4,75,800 (Old saves 31,200/yr)"
+      ]
+    },
+    {
+      "id": "IN-CTC-SURCHARGE-51L-NEW-MR",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "in-fy2025-27",
+      "evaluationDate": "2026-04-01",
+      "sourceRefs": [
+        "S1:incometaxindia.gov.in",
+        "Income-Tax-Act-Surcharge-Marginal-Relief"
+      ],
+      "input": {
+        "regime": "new",
+        "epfMode": "none",
+        "basicPct": "40",
+        "metro": true,
+        "gratuityInCtc": false,
+        "ptMode": "none",
+        "monthlyRent": "0",
+        "extra80c": "0",
+        "ctcLakh": "51"
+      },
+      "expected": {
+        "taxableIncome": "5025000",
+        "baseTax": "1087500",
+        "surcharge": "17500",
+        "cess": "44200",
+        "annualTax": "1149200"
+      },
+      "derivation": [
+        "Tax at 50L threshold = 3,00,000 + 26L*30% = 10,80,000 (0% surcharge)",
+        "Cap at 50.25L = 10,80,000 + 25,000 = 11,05,000",
+        "Base tax at 50.25L = 10,87,500; effective surcharge capped to 11,05,000 - 10,87,500 = 17,500 (fixes legacy 25,000 approximation)",
+        "Total with 4% cess = 11,05,000 * 1.04 = INR 11,49,200"
+      ]
+    },
+    {
+      "id": "IN-CTC-SURCHARGE-52L-NEW-MR",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "in-fy2025-27",
+      "evaluationDate": "2026-04-01",
+      "sourceRefs": [
+        "S1:incometaxindia.gov.in",
+        "Income-Tax-Act-Surcharge-Marginal-Relief"
+      ],
+      "input": {
+        "regime": "new",
+        "epfMode": "none",
+        "basicPct": "40",
+        "metro": true,
+        "gratuityInCtc": false,
+        "ptMode": "none",
+        "monthlyRent": "0",
+        "extra80c": "0",
+        "ctcLakh": "52"
+      },
+      "expected": {
+        "taxableIncome": "5125000",
+        "baseTax": "1117500",
+        "surcharge": "87500",
+        "cess": "48200",
+        "annualTax": "1253200"
+      },
+      "derivation": [
+        "Base tax at 51.25L = 11,17,500; raw total (+10%) = 12,29,250",
+        "Cap = 10,80,000 + 1,25,000 = 12,05,000 < 12,29,250 -> effective surcharge = 87,500",
+        "Total with 4% cess = 12,05,000 * 1.04 = INR 12,53,200"
+      ]
+    },
+    {
+      "id": "IN-CTC-SURCHARGE-101L-NEW-MR",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "in-fy2025-27",
+      "evaluationDate": "2026-04-01",
+      "sourceRefs": [
+        "S1:incometaxindia.gov.in",
+        "Income-Tax-Act-Surcharge-Marginal-Relief"
+      ],
+      "input": {
+        "regime": "new",
+        "epfMode": "none",
+        "basicPct": "40",
+        "metro": true,
+        "gratuityInCtc": false,
+        "ptMode": "none",
+        "monthlyRent": "0",
+        "extra80c": "0",
+        "ctcLakh": "101"
+      },
+      "expected": {
+        "taxableIncome": "10025000",
+        "baseTax": "2587500",
+        "surcharge": "275500",
+        "cess": "114520",
+        "annualTax": "2977520"
+      },
+      "derivation": [
+        "Tax + 10% surcharge at 1Cr = 25,80,000 * 1.10 = 28,38,000",
+        "Cap at 1Cr+25k = 28,38,000 + 25,000 = 28,63,000",
+        "Base tax = 25,87,500 -> effective surcharge = 2,75,500 (fixes legacy 2,83,750)",
+        "Total with 4% cess = 28,63,000 * 1.04 = INR 29,77,520"
+      ]
+    },
+    {
+      "id": "IN-CTC-SURCHARGE-205L-NEW-MR",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "in-fy2025-27",
+      "evaluationDate": "2026-04-01",
+      "sourceRefs": [
+        "S1:incometaxindia.gov.in",
+        "Income-Tax-Act-Surcharge-Marginal-Relief"
+      ],
+      "input": {
+        "regime": "new",
+        "epfMode": "none",
+        "basicPct": "40",
+        "metro": true,
+        "gratuityInCtc": false,
+        "ptMode": "none",
+        "monthlyRent": "0",
+        "extra80c": "0",
+        "ctcLakh": "205"
+      },
+      "expected": {
+        "taxableIncome": "20425000",
+        "baseTax": "5707500",
+        "surcharge": "1134500",
+        "cess": "273680",
+        "annualTax": "7115680"
+      },
+      "derivation": [
+        "Tax + 15% surcharge at 2Cr = 55,80,000 * 1.15 = 64,17,000",
+        "Cap at 2Cr+4.25L = 64,17,000 + 4,25,000 = 68,42,000",
+        "Base tax = 57,07,500 -> effective surcharge = 11,34,500 (fixes legacy 12,81,125)",
+        "Total with 4% cess = 68,42,000 * 1.04 = INR 71,15,680"
+      ]
+    },
+    {
+      "id": "IN-CTC-EPF-FULL-24L",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "in-fy2025-27",
+      "evaluationDate": "2026-04-01",
+      "sourceRefs": [
+        "in-ctc-inhand/tools/verify.mjs"
+      ],
+      "input": {
+        "ctcLakh": "24",
+        "regime": "new",
+        "epfMode": "full",
+        "basicPct": "50",
+        "metro": true,
+        "gratuityInCtc": true,
+        "ptMode": "standard",
+        "monthlyRent": "0",
+        "extra80c": "0"
+      },
+      "expected": {
+        "basicAnnual": "1200000",
+        "employerEpfAnnual": "144000",
+        "employeeEpfAnnual": "144000",
+        "gratuityAnnual": "57692",
+        "grossAnnual": "2198308"
+      },
+      "derivation": [
+        "24L * 50% = 12L Basic; Full 12% EPF = 1,44,000 ER & EE",
+        "Gratuity = round_half_up(12,00,000 * 15 / 312) = 57,692",
+        "Gross = 24,00,000 - 1,44,000 - 57,692 = 21,98,308"
+      ]
+    },
+    {
+      "id": "IN-CTC-PT-MH-2500",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "in-fy2025-27",
+      "evaluationDate": "2026-04-01",
+      "sourceRefs": [
+        "Constitution-of-India-Art-276",
+        "Maharashtra-PT-Act"
+      ],
+      "input": {
+        "ctcLakh": "1.21",
+        "regime": "new",
+        "epfMode": "none",
+        "basicPct": "40",
+        "metro": false,
+        "gratuityInCtc": false,
+        "ptMode": "mh",
+        "monthlyRent": "0",
+        "extra80c": "0"
+      },
+      "expected": {
+        "grossAnnual": "121000",
+        "ptAnnual": "2500",
+        "annualTax": "0",
+        "annualInHand": "118500"
+      },
+      "derivation": [
+        "Gross annual = 1,21,000 (> 1,20,000 -> monthly > 10,000) -> Maharashtra PT = INR 2,500/yr",
+        "Taxable = 46,000 <= 12L -> TDS 0; In-Hand = 1,18,500"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "IN-CTC-AMOUNT-001: Whole non-negative INR rent/80C up to 500,000 with Western grouping rejection of malformed decimals/signs",
+      "digits": 0,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": true,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "500000",
+      "grouped": [
+        "120,000",
+        120000
+      ],
+      "extra": [
+        [
+          "120000.5",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "500000",
+          500000
+        ],
+        [
+          "500001",
+          null
+        ],
+        [
+          "12,34",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "ctcLakhField": {
+        "basis": "IN-CTC-FIELD-CTC-001: Invalid annual CTC retracts annualCtc cleanly and recovers on valid decimal Lakh input",
+        "field": "ctcLakh",
+        "outputId": "annualCtc",
+        "valid": [
+          "12",
+          1200000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "0",
+            null
+          ],
+          [
+            "0.99",
+            null
+          ],
+          [
+            "-5",
+            null
+          ],
+          [
+            "500.01",
+            null
+          ],
+          [
+            "12.345",
+            null
+          ],
+          [
+            "abc",
+            null
+          ],
+          [
+            "12.75",
+            1275000
+          ],
+          [
+            "500",
+            50000000
+          ]
+        ]
+      },
+      "monthlyRentField": {
+        "basis": "IN-CTC-FIELD-RENT-001: Invalid monthly rent retracts Old Regime annualTax cleanly",
+        "field": "monthlyRent",
+        "outputId": "hraExemption",
+        "valid": [
+          {
+            "regime": "old",
+            "ctcLakh": "26",
+            "basicPct": "50",
+            "metro": true,
+            "epfMode": "none",
+            "gratuityInCtc": false,
+            "ptMode": "none",
+            "monthlyRent": "65000"
+          },
+          650000
+        ],
+        "cases": [
+          [
+            {
+              "regime": "old",
+              "ctcLakh": "26",
+              "basicPct": "50",
+              "metro": true,
+              "epfMode": "none",
+              "gratuityInCtc": false,
+              "ptMode": "none",
+              "monthlyRent": ""
+            },
+            null
+          ],
+          [
+            {
+              "regime": "old",
+              "ctcLakh": "26",
+              "basicPct": "50",
+              "metro": true,
+              "epfMode": "none",
+              "gratuityInCtc": false,
+              "ptMode": "none",
+              "monthlyRent": "-100"
+            },
+            null
+          ],
+          [
+            {
+              "regime": "old",
+              "ctcLakh": "26",
+              "basicPct": "50",
+              "metro": true,
+              "epfMode": "none",
+              "gratuityInCtc": false,
+              "ptMode": "none",
+              "monthlyRent": "500001"
+            },
+            null
+          ],
+          [
+            {
+              "regime": "old",
+              "ctcLakh": "26",
+              "basicPct": "50",
+              "metro": true,
+              "epfMode": "none",
+              "gratuityInCtc": false,
+              "ptMode": "none",
+              "monthlyRent": "0"
+            },
+            0
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "sec87aRebateBoundary": {
+        "basis": "IN-CTC-BOUNDARY-87A: Finance Act 2025 zero-tax up to INR 12L taxable (12.75L gross) and marginal relief above 12L",
+        "field": "ctcLakh",
+        "outputId": "annualTax",
+        "before": [
+          {
+            "regime": "new",
+            "epfMode": "none",
+            "basicPct": "40",
+            "metro": true,
+            "gratuityInCtc": false,
+            "ptMode": "none",
+            "monthlyRent": "0",
+            "extra80c": "0",
+            "ctcLakh": "12.75"
+          },
+          0
+        ],
+        "at": [
+          {
+            "regime": "new",
+            "epfMode": "none",
+            "basicPct": "40",
+            "metro": true,
+            "gratuityInCtc": false,
+            "ptMode": "none",
+            "monthlyRent": "0",
+            "extra80c": "0",
+            "ctcLakh": "12.76"
+          },
+          1040
+        ],
+        "after": [
+          {
+            "regime": "new",
+            "epfMode": "none",
+            "basicPct": "40",
+            "metro": true,
+            "gratuityInCtc": false,
+            "ptMode": "none",
+            "monthlyRent": "0",
+            "extra80c": "0",
+            "ctcLakh": "12.95"
+          },
+          20800
+        ]
+      },
+      "newSlabBoundary": {
+        "basis": "IN-CTC-BOUNDARY-SLABS: Sec 115BAC slabs at 16L, 24L, and 30L taxable income",
+        "field": "ctcLakh",
+        "outputId": "annualTax",
+        "before": [
+          {
+            "regime": "new",
+            "epfMode": "none",
+            "basicPct": "40",
+            "metro": true,
+            "gratuityInCtc": false,
+            "ptMode": "none",
+            "monthlyRent": "0",
+            "extra80c": "0",
+            "ctcLakh": "16.75"
+          },
+          124800
+        ],
+        "at": [
+          {
+            "regime": "new",
+            "epfMode": "none",
+            "basicPct": "40",
+            "metro": true,
+            "gratuityInCtc": false,
+            "ptMode": "none",
+            "monthlyRent": "0",
+            "extra80c": "0",
+            "ctcLakh": "24.75"
+          },
+          312000
+        ],
+        "after": [
+          {
+            "regime": "new",
+            "epfMode": "none",
+            "basicPct": "40",
+            "metro": true,
+            "gratuityInCtc": false,
+            "ptMode": "none",
+            "monthlyRent": "0",
+            "extra80c": "0",
+            "ctcLakh": "30.75"
+          },
+          499200
+        ]
+      },
+      "surcharge50LBoundary": {
+        "basis": "IN-CTC-BOUNDARY-SUR50L: Exact statutory surcharge marginal relief at INR 50L taxable threshold",
+        "field": "ctcLakh",
+        "outputId": "annualTax",
+        "before": [
+          {
+            "regime": "new",
+            "epfMode": "none",
+            "basicPct": "40",
+            "metro": true,
+            "gratuityInCtc": false,
+            "ptMode": "none",
+            "monthlyRent": "0",
+            "extra80c": "0",
+            "ctcLakh": "50.75"
+          },
+          1123200
+        ],
+        "at": [
+          {
+            "regime": "new",
+            "epfMode": "none",
+            "basicPct": "40",
+            "metro": true,
+            "gratuityInCtc": false,
+            "ptMode": "none",
+            "monthlyRent": "0",
+            "extra80c": "0",
+            "ctcLakh": "51"
+          },
+          1149200
+        ],
+        "after": [
+          {
+            "regime": "new",
+            "epfMode": "none",
+            "basicPct": "40",
+            "metro": true,
+            "gratuityInCtc": false,
+            "ptMode": "none",
+            "monthlyRent": "0",
+            "extra80c": "0",
+            "ctcLakh": "52"
+          },
+          1253200
+        ]
+      }
+    },
+    "comparisons": {
+      "newVsOldRegime": {
+        "basis": "IN-CTC-COMPARE-REGIME: New vs Old regime annual tax crossover (New wins, exact tie at 26L, Old wins at 30L)",
+        "field": "ctcLakh",
+        "outputId": "compareRegimes",
+        "quotes": [
+          {
+            "input": {
+              "ctcLakh": "12",
+              "epfMode": "none",
+              "basicPct": "40",
+              "metro": true,
+              "gratuityInCtc": false,
+              "ptMode": "none",
+              "monthlyRent": "0",
+              "extra80c": "0"
+            },
+            "totals": [
+              0,
+              163800
+            ]
+          },
+          {
+            "input": {
+              "ctcLakh": "26",
+              "epfMode": "none",
+              "basicPct": "50",
+              "metro": true,
+              "gratuityInCtc": false,
+              "ptMode": "none",
+              "monthlyRent": "65000",
+              "extra80c": "150000"
+            },
+            "totals": [
+              351000,
+              351000
+            ]
+          },
+          {
+            "input": {
+              "ctcLakh": "30",
+              "epfMode": "none",
+              "basicPct": "50",
+              "metro": true,
+              "gratuityInCtc": false,
+              "ptMode": "none",
+              "monthlyRent": "75000",
+              "extra80c": "150000"
+            },
+            "totals": [
+              475800,
+              444600
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

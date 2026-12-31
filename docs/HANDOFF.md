@@ -54,3 +54,27 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs in-ctc-inhand
 - **公關佇列**：已透過 `publish-app.mjs in-ctc-inhand --sync --queue` 投遞至 `webApps` 待合批收錄。
 
 - 2026-12-27 (v002): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
+
+## v003 本機候選
+
+phase6 IN-CTC-INHAND-P1-001 ctcInput 與 ctcRange 以合法欄位值對齊，維持原步距 0.5，原例 100 往左一步及反向、上下界與恢復。 未改公式。未提交、發布或獨立驗收。
+
+## v003 A 軌 `calculator-kit` 同位取代完成（2027-01-01）
+
+- **母版與工具版本**：`calculator-kit` `engineVersion: 1.1.0` / `uiVersion: 1.2.0` / `compilerVersion: 1.1.0`（`LAW-SPEC.md` R0 雙核通過，`check-law-spec.mjs --require-r0-verified` OK）。
+- **核心變更（零功能閹割、保護既有賣點）**：
+  - 保留 `in-ctc-inhand` 既有 `v003` 全部修正（`IN-CTC-INHAND-P1-001` `syncAmountRange`、`copyWithSelection`、`data-region="IN"`、`#language` 移入 `dialog`、CSS `grid-template-columns` 與 R105/R154 防護）。
+  - 依 `docs/LAW-SPEC.md` 建立 `tools/calculator-kit/descriptor.json` 與獨立 `tools/oracles/index.json`（14 筆官方／獨立手算 Oracle），編譯產出 16 個單倉自足產物（含 `calc-kit.js`、`calc-descriptor.js`、`calculator-kit.lock.json`、`batch-profile.json`、`batch-probes.mjs`）。
+  - `calc.js` 改以 `CalculatorKit.createCalculatorEngine(CalculatorDescriptor)` 驅動並匯出標準 `LAW_META` 與 `getLawReviewNotice()`；`index.html` 新增低調跨年黃條 `#lawReviewBanner` 與桌機 `1280×800` 雙欄一屏排版（雙端 `<header>` 皆 `44px`）。
+  - `sw.js` 補入 `./calc-kit.js`、`./calc-descriptor.js`；重建零 CDN 單檔 `offline.html`（`v003`）。
+  - 封存換代前舊引擎至 `tools/oracles/legacy-calc-baseline.cjs` 供長期回歸對拍。
+- **Parity Matrix 摘要**：10 項功能全數 `preserved` / `improved` / `corrected`（0 閹割、0 blocked）；高薪 surcharge 邊際減免（`>50L / >1Cr / >2Cr / >5Cr`）修正舊版 `taxAtThreshold = tax` 近似誤差（`corrected`）。
+- **全套驗收結果**：
+  - `check-law-spec.mjs in-ctc-inhand --require-r0-verified`：PASS（`R0-VERIFIED`，2 source URLs，5 spot checks，2 audit rows）
+  - 三方對拍（舊引擎 × 新引擎 × 獨立 Oracle，**1,606 組**）：PASS（`matched: 1,496`、`oracleVerifiedCount: 120`、`invariantCheckedCount: 6,424`、`legacyBugsFixedCount: 110`（含 106 筆高薪 surcharge 近似誤差與 4 筆 Oracle）、`roundingDriftCases: 0`、`regressions: 0`、`bothWrong: 0`、`unresolved: 0`、`invariantFailures: 0`、`monotonicityChecks: 530`）
+  - 突變測試：6/6 domain 關鍵突變 100% 攔截
+  - 狀態遷移與雙向回退演練（`in-ctc-inhand.state.v1`）：PASS（`corrupt-v2-preserved`、`unsupported-future-schema-preserved`）
+  - `node --test tools/verify.mjs`：**22/22 PASS**
+  - `verify-calc-app.mjs in-ctc-inhand --require-law-spec --smoke`：PASS（`14` oracles、`7` R230 checks、`0 error(s), 0 warn(s)`、`stability-smoke: 8/8 gates`）
+  - Chrome 隔離雙端實看截圖（`1280×800`、`390×844` `en`/`hi`、`?` 彈窗、`file:///.../offline.html`）：0 console/page error、`headerH: 44px`、`p1Check`（`100 → 99.5 → 100`）PASS、`51L` UI 顯示修正後 `−₹11,49,200`；評審團 2.1 自評 **94 / 100（0 P0 / 0 P1，含 R203 最短路徑）**。
+- **後續動作**：R162 授權自動提交並推送 `origin/main`，投遞 `directory-queue` 並釋放鎖。
