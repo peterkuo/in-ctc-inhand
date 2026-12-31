@@ -106,7 +106,8 @@ const messages = {
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online.",
-    "summaryTemplate": "India CTC to In-Hand ({regime}, FY 2025-26)\nAnnual CTC: {ctc} · Gross: {gross}/yr\nBasic: {basic}/mo · HRA: {hra}/mo · Special: {special}/mo\nDeductions: EE EPF {eeEpf}/mo · PT {pt}/mo · TDS {tds}/mo\nEmployer Retirals: ER EPF {erEpf}/mo · Gratuity {gratuity}/mo\nEstimated In-Hand: {inHand}/mo ({inHandYr}/yr)"
+    "summaryTemplate": "India CTC to In-Hand ({regime}, FY 2025-26)\nAnnual CTC: {ctc} · Gross: {gross}/yr\nBasic: {basic}/mo · HRA: {hra}/mo · Special: {special}/mo\nDeductions: EE EPF {eeEpf}/mo · PT {pt}/mo · TDS {tds}/mo\nEmployer Retirals: ER EPF {erEpf}/mo · Gratuity {gratuity}/mo\nEstimated In-Hand: {inHand}/mo ({inHandYr}/yr)",
+    "shareApp": "Share this app"
   },
   "hi": {
     "name": "हिन्दी",
@@ -211,7 +212,8 @@ const messages = {
     "latest": "पहले से नवीनतम संस्करण है।",
     "updated": "अपडेट सहेजा गया। अगली बार ऐप खोलने पर लागू होगा।",
     "updateFailed": "अपडेट विफल रहा। ऑनलाइन होने पर पुनः प्रयास करें।",
-    "summaryTemplate": "भारत CTC से इन-हैंड ({regime}, FY 2025-26)\nवार्षिक CTC: {ctc} · ग्रॉस: {gross}/वर्ष\nबेसिक: {basic}/माह · HRA: {hra}/माह · स्पेशल: {special}/माह\nकटौती: EE EPF {eeEpf}/माह · PT {pt}/माह · TDS {tds}/माह\nनियोक्ता रिटायरल: ER EPF {erEpf}/माह · ग्रेच्युटी {gratuity}/माह\nअनुमानित इन-हैंड: {inHand}/माह ({inHandYr}/वर्ष)"
+    "summaryTemplate": "भारत CTC से इन-हैंड ({regime}, FY 2025-26)\nवार्षिक CTC: {ctc} · ग्रॉस: {gross}/वर्ष\nबेसिक: {basic}/माह · HRA: {hra}/माह · स्पेशल: {special}/माह\nकटौती: EE EPF {eeEpf}/माह · PT {pt}/माह · TDS {tds}/माह\nनियोक्ता रिटायरल: ER EPF {erEpf}/माह · ग्रेच्युटी {gratuity}/माह\nअनुमानित इन-हैंड: {inHand}/माह ({inHandYr}/वर्ष)",
+    "shareApp": "यह ऐप शेयर करें"
   }
 };
 
